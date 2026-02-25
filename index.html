@@ -1,0 +1,5531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Ranch — Content Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #1A7A4A;
+  --green-dark: #0F4D2E;
+  --green-light: #E6F5ED;
+  --green-mid: #2D9460;
+  --amber: #F59E0B;
+  --amber-light: #FFFBEB;
+  --red: #DC2626;
+  --ink: #0D1B0D;
+  --text: #2D3B2D;
+  --muted: #6B7B6B;
+  --border: #D4E8D4;
+  --bg: #F4FAF6;
+  --white: #FFFFFF;
+  --card: #FFFFFF;
+  --tab-h: 60px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--green-dark);
+  height: var(--tab-h);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--green);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  margin-right: 32px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.logo span { color: #6EE7A0; }
+
+.tabs { display: flex; gap: 4px; flex: 1; }
+
+.tab {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: rgba(255,255,255,0.55);
+  transition: all 0.15s;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.tab:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.tab.active { background: var(--green); color: #fff; }
+
+.stats-bar {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.stat-pill {
+  background: rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6EE7A0;
+  white-space: nowrap;
+}
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── FILM DAY ── */
+.film-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  height: calc(100vh - var(--tab-h));
+}
+
+.film-sidebar {
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.film-sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--ink);
+  color: #fff;
+}
+
+.film-sidebar-header h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.film-sidebar-header p {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 2px;
+}
+
+.progress-bar-wrap {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--green-light);
+}
+
+.progress-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--green-dark);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.film-filters {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: none;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  transition: all 0.12s;
+}
+
+.filter-chip:hover { border-color: var(--green); color: var(--green); }
+.filter-chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+.script-list { flex: 1; overflow-y: auto; }
+
+.script-item {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.script-item:hover { background: var(--green-light); }
+.script-item.active { background: var(--green-light); border-left: 3px solid var(--green); }
+.script-item.filmed { opacity: 0.45; }
+.script-item.filmed .script-item-title { text-decoration: line-through; }
+
+.check-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--white);
+}
+
+.check-circle:hover { border-color: var(--green); }
+.script-item.filmed .check-circle { background: var(--green); border-color: var(--green); color: #fff; }
+
+.script-item-body { flex: 1; min-width: 0; }
+
+.script-item-tag {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 3px;
+}
+
+.tag-course { color: var(--green); }
+.tag-offer { color: #B45309; }
+.tag-convo { color: #1D4ED8; }
+
+.script-item-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.script-item-hook {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── SCRIPT VIEWER ── */
+.script-viewer {
+  overflow-y: auto;
+  padding: 32px 40px;
+  background: var(--bg);
+}
+
+.viewer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--muted);
+  text-align: center;
+}
+
+.viewer-empty .icon { font-size: 48px; margin-bottom: 12px; }
+.viewer-empty h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+
+.viewer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.viewer-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.viewer-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-green { background: var(--green-light); color: var(--green-dark); }
+.badge-amber { background: var(--amber-light); color: #92400E; }
+.badge-blue { background: #EFF6FF; color: #1D4ED8; }
+.badge-red { background: #FEF2F2; color: #991B1B; }
+.badge-purple { background: #F5F3FF; color: #5B21B6; }
+
+.btn-filmed {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--green);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-filmed:hover { background: var(--green-dark); }
+.btn-filmed.done { background: #D1FAE5; color: var(--green-dark); }
+
+/* Script sections */
+.script-section { margin-bottom: 20px; }
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.hook-card {
+  background: var(--ink);
+  border-radius: 10px;
+  padding: 16px 20px;
+  color: #fff;
+}
+
+.hook-text {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.hook-note {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 8px;
+}
+
+.script-body-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+}
+
+.script-line {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.script-line.pause {
+  color: var(--muted);
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-style: italic;
+}
+
+.script-line.emphasis {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.cta-card {
+  background: var(--green-light);
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.cta-label { font-size: 10px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.cta-text { font-size: 15px; font-weight: 700; color: var(--green-dark); line-height: 1.5; }
+
+.why-card {
+  background: #FFFBEB;
+  border-left: 3px solid var(--amber);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #78350F;
+  line-height: 1.5;
+}
+
+.nav-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.15s;
+}
+
+.nav-btn:hover { border-color: var(--green); color: var(--green); }
+.nav-btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.nav-btn.primary:hover { background: var(--green-dark); }
+
+/* ── SCHEDULE TAB ── */
+.schedule-layout {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.sched-header {
+  margin-bottom: 28px;
+}
+
+.sched-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.sched-sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.duration-card {
+  background: var(--green-dark);
+  border-radius: 12px;
+  padding: 20px 24px;
+  color: #fff;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 32px;
+}
+
+.dur-stat { }
+.dur-num { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: #6EE7A0; line-height: 1; }
+.dur-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+.week-block {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.week-block-header {
+  padding: 14px 20px;
+  background: var(--green-light);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.week-block-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.week-block-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.week-block-toggle { font-size: 16px; color: var(--muted); transition: transform 0.2s; }
+.week-block.open .week-block-toggle { transform: rotate(90deg); }
+.week-block-body { display: none; }
+.week-block.open .week-block-body { display: block; }
+
+.day-row {
+  display: grid;
+  grid-template-columns: 60px 100px 1fr 1fr 120px;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+
+.day-row:last-child { border-bottom: none; }
+
+.day-row.header {
+  background: #F8FAF8;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+
+.day-cell {
+  padding: 10px 14px;
+  font-size: 12px;
+  border-right: 1px solid var(--border);
+}
+
+.day-cell:last-child { border-right: none; }
+
+.day-cell.day-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+  text-align: center;
+}
+
+.post-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  margin: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.pp-course { background: var(--green-light); color: var(--green-dark); }
+.pp-offer { background: var(--amber-light); color: #92400E; }
+.pp-convo { background: #EFF6FF; color: #1D4ED8; }
+
+
+/* ── SCHEDULE FLYOUT ── */
+.flyout-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.35); z-index: 200; backdrop-filter: blur(2px);
+}
+.flyout-overlay.open { display: block; }
+.flyout {
+  position: fixed; top: 0; right: -520px; width: 520px; max-width: 95vw;
+  height: 100vh; background: var(--bg); z-index: 201;
+  box-shadow: -4px 0 32px rgba(0,0,0,0.18);
+  transition: right 0.28s cubic-bezier(0.4,0,0.2,1);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.flyout.open { right: 0; }
+.flyout-topbar {
+  background: var(--green-dark); padding: 16px 20px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0;
+}
+.flyout-title { font-family: 'Syne',sans-serif; font-size: 18px; font-weight: 800; color: #fff; line-height: 1.2; flex: 1; }
+.flyout-meta { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.flyout-close {
+  width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.08); color: #fff; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; line-height: 1;
+}
+.flyout-close:hover { background: rgba(255,255,255,0.2); }
+.flyout-time-banner {
+  background: var(--green); padding: 8px 20px; font-size: 12px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.flyout-body { flex: 1; overflow-y: auto; padding: 20px; }
+.flyout-filmed-btn {
+  width: 100%; padding: 12px; border-radius: 8px; border: none;
+  background: var(--green); color: #fff; font-family: 'Syne',sans-serif;
+  font-size: 14px; font-weight: 800; cursor: pointer; transition: all 0.15s; margin-bottom: 16px;
+}
+.flyout-filmed-btn:hover { background: var(--green-dark); }
+.flyout-filmed-btn.done { background: #D1FAE5; color: var(--green-dark); }
+.day-row:not(.header) { cursor: pointer; transition: background 0.1s; }
+.day-row:not(.header):hover { background: var(--green-light); }
+.day-row-link-icon { color: var(--muted); font-size: 12px; margin-left: 4px; opacity: 0; transition: opacity 0.1s; }
+.day-row:not(.header):hover .day-row-link-icon { opacity: 1; }
+.pp-written { background: #F3E8FF; color: #6D28D9; }
+.tag-written { color: #6D28D9; }
+
+/* ── OFFER TAB ── */
+.offer-layout {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.offer-header {
+  background: var(--ink);
+  border-radius: 14px;
+  padding: 28px 32px;
+  color: #fff;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.offer-header-text h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.offer-header-text p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.5;
+}
+
+.offer-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.offer-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.offer-card-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.offer-card-header:hover { background: var(--green-light); }
+.offer-card.open .offer-card-header { background: var(--green-light); }
+
+.offer-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Syne', sans-serif;
+}
+
+.offer-card-title { font-size: 14px; font-weight: 700; flex: 1; }
+.offer-card-sub { font-size: 11px; color: var(--muted); }
+.offer-toggle { font-size: 16px; color: var(--muted); transition: transform 0.2s; }
+.offer-card.open .offer-toggle { transform: rotate(90deg); }
+
+.offer-body { display: none; padding: 20px; border-top: 1px solid var(--border); background: #FAFCFA; }
+.offer-card.open .offer-body { display: block; }
+
+/* ── WRITE SCRIPT TAB ── */
+.write-layout {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.write-header { margin-bottom: 28px; }
+.write-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+.write-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+.write-form {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.form-row { margin-bottom: 18px; }
+
+.form-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--green-dark);
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-label span {
+  font-weight: 400;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+.form-select, .form-textarea, .form-input {
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-select:focus, .form-textarea:focus, .form-input:focus {
+  border-color: var(--green);
+  background: var(--white);
+}
+
+.form-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.type-btn {
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.type-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-light); }
+.type-btn.active { border-color: var(--green); background: var(--green); color: #fff; }
+.type-btn .type-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+.generate-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--green);
+  color: #fff;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.generate-btn:hover { background: var(--green-dark); }
+.generate-btn:disabled { background: var(--muted); cursor: not-allowed; }
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.result-area {
+  display: none;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.result-header {
+  padding: 16px 20px;
+  background: var(--green-dark);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result-header h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; }
+
+.result-actions { display: flex; gap: 8px; }
+
+.result-btn {
+  padding: 7px 14px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.result-btn:hover { background: rgba(255,255,255,0.2); }
+.result-btn.primary-btn { background: var(--green); border-color: var(--green); }
+.result-btn.primary-btn:hover { background: var(--green-mid); }
+
+.result-body { padding: 24px; }
+
+.result-section { margin-bottom: 20px; }
+
+.example-prompts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.example-prompt {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.15s;
+  line-height: 1.4;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+}
+
+.example-prompt:hover { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
+
+.library-count {
+  background: var(--green-light);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--green-dark);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .film-layout { grid-template-columns: 1fr; }
+  .film-sidebar { max-height: 300px; }
+  .day-row { grid-template-columns: 40px 80px 1fr; }
+  .day-cell.optional { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">🌿 Service <span>Ranch</span></div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('film', this)">🎬 Film Day</button>
+    <button class="tab" onclick="showTab('schedule', this)">📅 Schedule</button>
+    <button class="tab" onclick="showTab('offer', this)">🎁 The Offer</button>
+    <button class="tab" onclick="showTab('write', this)">✍️ Write Script</button>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill" id="filmed-stat">0 / 80 filmed</div>
+    <div class="stat-pill" id="days-stat">0 days of content</div>
+  </div>
+</div>
+
+<!-- ══ FILM DAY TAB ══════════════════════════════════════════ -->
+<div id="panel-film" class="panel active">
+  <div class="film-layout">
+
+    <!-- Sidebar -->
+    <div class="film-sidebar">
+      <div class="film-sidebar-header">
+        <h3>🎬 Shoot Queue</h3>
+        <p>Click a script to open it. Check when filmed.</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span>Filmed</span>
+          <span id="progress-text">0 / 80</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="film-filters">
+        <button class="filter-chip active" onclick="filterFilm('all', this)">All</button>
+        <button class="filter-chip" onclick="filterFilm('course', this)">📚 Course</button>
+        <button class="filter-chip" onclick="filterFilm('written', this)">✍️ Written</button>
+        <button class="filter-chip" onclick="filterFilm('offer', this)">🎯 Offer</button>
+        <button class="filter-chip" onclick="filterFilm('convo', this)">💬 Convos</button>
+        <button class="filter-chip" onclick="filterFilm('unfilmed', this)">⬜ Unfilmed</button>
+      </div>
+
+      <div class="script-list" id="script-list"></div>
+    </div>
+
+    <!-- Script Viewer -->
+    <div class="script-viewer" id="script-viewer">
+      <div class="viewer-empty">
+        <div class="icon">🎬</div>
+        <h3>Pick a script to film</h3>
+        <p style="color:var(--muted);font-size:13px;margin-top:4px">Select any script from the list on the left</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ SCHEDULE TAB ══════════════════════════════════════════ -->
+<div id="panel-schedule" class="panel">
+  <div class="schedule-layout">
+    <div class="sched-header">
+      <div class="sched-title">Posting Schedule</div>
+      <div class="sched-sub">5 videos + 5 written posts per day → 16 days of content per shoot. Film once a week, write the rest anywhere.</div>
+    </div>
+
+    <div class="duration-card">
+      <div class="dur-stat"><div class="dur-num">5</div><div class="dur-label">Videos per day</div></div>
+      <div class="dur-stat"><div class="dur-num">5</div><div class="dur-label">Written per day</div></div>
+      <div class="dur-stat"><div class="dur-num">16</div><div class="dur-label">Days of content</div></div>
+      <div class="dur-stat"><div class="dur-num">160</div><div class="dur-label">Total posts</div></div>
+    </div>
+
+    <div style="margin-bottom:16px;font-size:13px;color:var(--muted)">
+      <strong style="color:var(--ink)">Daily mix:</strong> 3 Course videos · 1 Offer video · 1 Convo video · 5 Written posts = 10 posts/day
+    </div>
+
+    <div id="schedule-blocks"></div>
+  </div>
+</div>
+
+<!-- ══ SCHEDULE FLYOUT ══════════════════════════════════════════ -->
+<div class="flyout-overlay" id="flyout-overlay" onclick="closeFlyout()"></div>
+<div class="flyout" id="flyout">
+  <div class="flyout-topbar">
+    <div>
+      <div class="flyout-title" id="flyout-title"></div>
+      <div class="flyout-meta" id="flyout-meta"></div>
+    </div>
+    <button class="flyout-close" onclick="closeFlyout()">✕</button>
+  </div>
+  <div class="flyout-time-banner">
+    <span id="flyout-time-text"></span>
+  </div>
+  <div class="flyout-body" id="flyout-body"></div>
+</div>
+
+<!-- ══ OFFER TAB ══════════════════════════════════════════════ -->
+<div id="panel-offer" class="panel">
+  <div class="offer-layout">
+
+    <div class="offer-header">
+      <div class="offer-header-text">
+        <h2>🎯 The 3-Step Offer Scripts</h2>
+        <p>2–3 of these go out every single day. Rotate through all 3 steps so the message stays fresh. Step 1 (email) = zero risk. Step 2 (website) = setup + monthly. Step 3 (missed call) = setup + monthly.</p>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Step 1 CTA</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#6EE7A0;font-weight:500">Comment EMAIL</div>
+      </div>
+    </div>
+
+    <div class="offer-cards" id="offer-cards"></div>
+  </div>
+</div>
+
+<!-- ══ WRITE SCRIPT TAB ════════════════════════════════════════ -->
+<div id="panel-write" class="panel">
+  <div class="write-layout">
+    <div class="write-header">
+      <div class="write-title">✍️ Write a Script</div>
+      <div class="write-sub">Paste in a real conversation, a client win, a stat — Claude turns it into a ready-to-film script. Added straight to your Film Day queue.</div>
+    </div>
+
+    <div class="library-count" id="custom-count">
+      <span style="font-size:20px">📚</span>
+      <div><strong id="custom-num">0</strong> custom scripts in your library — <span id="custom-days">0 extra days</span> of content</div>
+    </div>
+
+    <div class="write-form">
+
+      <div class="form-row">
+        <label class="form-label">Script Type</label>
+        <div class="type-grid">
+          <button class="type-btn active" onclick="selectType('convo', this)">
+            <span class="type-icon">💬</span>Owner Conversation
+          </button>
+          <button class="type-btn" onclick="selectType('course', this)">
+            <span class="type-icon">📚</span>Course Lesson
+          </button>
+          <button class="type-btn" onclick="selectType('offer', this)">
+            <span class="type-icon">🎁</span>Offer / Free Fix
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">What happened? <span>— paste the raw story, conversation, stat, or insight. Don't clean it up. Bullet points are fine.</span></label>
+        <textarea class="form-textarea" id="raw-input" rows="5" placeholder="Example: talked to a guy today, runs a $6M lawn care company in Texas, said he's been manually scheduling all his crews by text every morning, takes him 2 hours, doesn't even know if he could hand it off to anyone else..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <label class="form-label">Emotion / angle <span>— what do you want the viewer to feel?</span></label>
+        <select class="form-select" id="emotion-select">
+          <option value="LOSS">LOSS — they're leaking money and don't know it</option>
+          <option value="RELIEF">RELIEF — there's a fix and it's simpler than they think</option>
+          <option value="STATUS">STATUS — the operators doing this look ahead of the game</option>
+          <option value="OPPORTUNITY">OPPORTUNITY — this is the move right now</option>
+        </select>
+      </div>
+
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">CTA <span>— what should they do at the end?</span></label>
+        <select class="form-select" id="cta-select">
+          <option value="none">No CTA (conversation post — pure authority)</option>
+          <option value="scorecard">Take the free scorecard: quiz.theserviceranch.com</option>
+          <option value="fix">Comment FIX to be considered for free company spot</option>
+          <option value="follow">Follow for the rest of this series</option>
+          <option value="keyword">Drop a keyword in comments (I'll specify in the story)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:20px">
+      <label class="form-label">Or try an example prompt</label>
+      <div class="example-prompts">
+        <button class="example-prompt" onclick="fillExample(0)">💬 Owner who raised prices 20%, nobody left</button>
+        <button class="example-prompt" onclick="fillExample(1)">💬 Company recovered $22K from dead quotes in a week</button>
+        <button class="example-prompt" onclick="fillExample(2)">📚 Lesson: why most service companies can't step away from daily ops</button>
+        <button class="example-prompt" onclick="fillExample(3)">🎁 Free company spot — urgency because spots fill fast</button>
+      </div>
+    </div>
+
+    <button class="generate-btn" id="generate-btn" onclick="generateScript()">
+      <div class="spinner" id="spinner"></div>
+      <span id="generate-label">Generate Script →</span>
+    </button>
+
+    <div style="height:24px"></div>
+
+    <div class="result-area" id="result-area">
+      <div class="result-header">
+        <h3 id="result-title">Generated Script</h3>
+        <div class="result-actions">
+          <button class="result-btn" onclick="regenerate()">↺ Regenerate</button>
+          <button class="result-btn primary-btn" onclick="addToQueue()">+ Add to Film Queue</button>
+        </div>
+      </div>
+      <div class="result-body" id="result-body"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+// ══════════════════════════════════════════════════════════════
+// ALL SCRIPTS
+// Each script: { id, type, tag, title, duration, emotion, hook, lines[], cta, why }
+// lines: array of { text, type: 'normal'|'pause'|'emphasis' }
+// ══════════════════════════════════════════════════════════════
+
+const SCRIPTS = [
+
+  // ─── COURSE: WEEK 1 — THE 3-STEP FRAMEWORK ──────────────────
+  {
+    id:"c1.1", type:"course", tag:"📚 Course · Week 1",
+    title:"3 Steps. Start With the Free One.",
+    duration:"45–60 sec", emotion:"LOSS",
+    why:"Introduces the framework. Sets up every video that follows. Owners always ask where to start — this answers it.",
+    hook:"I work with service companies on AI. Everyone asks the same question. Where do I start?",
+    lines:[
+      {t:"Here's the answer.", s:"emphasis"},
+      {t:"Three steps. In this order.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step one: activate your email list.", s:"emphasis"},
+      {t:"You already have customers who love you.", s:"normal"},
+      {t:"You're just not talking to them.", s:"normal"},
+      {t:"We fix that. And we only get paid when you make money.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step two: get a website that actually books jobs.", s:"emphasis"},
+      {t:"Not a brochure. A machine.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step three: never miss another call.", s:"emphasis"},
+      {t:"Every missed call is a missed job.", s:"normal"},
+      {t:"We automate the response so you never lose one.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Start with step one.", s:"emphasis"},
+      {t:"It costs you nothing to try.", s:"normal"},
+    ],
+    cta:"Follow — this week I'm breaking down each step. Start with the one that costs you nothing."
+  },
+
+  {
+    id:"c1.2", type:"course", tag:"📚 Course · Week 1",
+    title:"The Money You're Already Sitting On",
+    duration:"45–60 sec", emotion:"LOSS",
+    why:"Makes the email list feel like found money. Very low resistance to action.",
+    hook:"Most service companies are sitting on $10,000 to $50,000 and don't even know it.",
+    lines:[
+      {t:"It's in their email list.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Previous customers. People who already paid you.", s:"normal"},
+      {t:"People who already trust you.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"How often do you reach out to them?", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Once a quarter?", s:"normal"},
+      {t:"Once a year?", s:"normal"},
+      {t:"Never?", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"That list is not dead.", s:"normal"},
+      {t:"It's just ignored.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"AI automation can turn that list into booked jobs.", s:"normal"},
+      {t:"Without you writing a single email.", s:"emphasis"},
+      {t:"And you don't pay us anything unless jobs actually get booked.", s:"emphasis"},
+    ],
+    cta:"Comment LIST and I'll show you how it works."
+  },
+
+  {
+    id:"c1.3", type:"course", tag:"📚 Course · Week 1",
+    title:"Why This Order Matters",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"Explains the 3-step logic. Builds trust. Shows you've thought this through for them.",
+    hook:"There's a reason I tell owners to do these three things in this exact order.",
+    lines:[
+      {t:"Step one first because it's free to try.", s:"emphasis"},
+      {t:"You only pay when you win.", s:"normal"},
+      {t:"Zero risk.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step two second because once you see the revenue?", s:"normal"},
+      {t:"You want a site that matches.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step three last because by now you believe.", s:"normal"},
+      {t:"You've seen results. You trust the process.", s:"normal"},
+      {t:"Adding missed call text back is a no-brainer.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Each step builds on the last.", s:"normal"},
+      {t:"Start at the beginning.", s:"emphasis"},
+    ],
+    cta:"Follow for the full breakdown of each step this week."
+  },
+
+  {
+    id:"c1.4", type:"course", tag:"📚 Course · Week 1",
+    title:"The Easiest Yes in Business",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"Frames the email offer as the lowest-friction decision an owner will ever make.",
+    hook:"What if someone offered to grow your revenue and only charged you if it worked?",
+    lines:[
+      {t:"Would you say yes?", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Obviously.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"That's exactly what we do with email list activation.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"We use AI to write and send campaigns to your past customers.", s:"normal"},
+      {t:"We track every job that comes from it.", s:"normal"},
+      {t:"You pay us a percentage of the revenue we generate.", s:"normal"},
+      {t:"Nothing up front. Nothing if it doesn't work.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"The only thing you need is a list of past customers.", s:"normal"},
+      {t:"That's it.", s:"emphasis"},
+    ],
+    cta:"Comment EMAIL and I'll tell you if your list is big enough to make this work."
+  },
+
+  {
+    id:"c1.5", type:"course", tag:"📚 Course · Week 1",
+    title:"What AI Automation Actually Looks Like",
+    duration:"60 sec", emotion:"RELIEF",
+    why:"Demystifies AI. Most owners are intimidated. This makes it real and accessible.",
+    hook:"When I say AI automation — I know what you're thinking. Robots. Complicated. Not for me.",
+    lines:[
+      {t:"Let me show you what it actually looks like.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"It looks like a text going out to your past customers.", s:"normal"},
+      {t:"At the exact right time. With the exact right message.", s:"emphasis"},
+      {t:"Without you touching anything.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"It looks like your website booking jobs while you sleep.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"It looks like a missed call turning into a booked job.", s:"normal"},
+      {t:"While you're on another job.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"That's it.", s:"normal"},
+      {t:"Not complicated.", s:"emphasis"},
+      {t:"Just consistent.", s:"normal"},
+    ],
+    cta:"Follow — this week I'm showing you all three pieces in detail."
+  },
+
+  {
+    id:"c1.6", type:"course", tag:"📚 Course · Week 1",
+    title:"The Owner Who Said I'm Not a Tech Person",
+    duration:"45–60 sec", emotion:"RELIEF",
+    why:"Overcomes the biggest objection before it gets said. Very relatable.",
+    hook:"The most common thing I hear from service company owners: I'm not a tech person.",
+    lines:[
+      {t:"Neither are most of my clients.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"One owner told me that last year.", s:"normal"},
+      {t:"$3M landscaping company.", s:"normal"},
+      {t:"Hadn't touched his email list in two years.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"We set up the email activation.", s:"normal"},
+      {t:"He didn't write a single message.", s:"normal"},
+      {t:"He didn't log into a single tool.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"First month: 9 jobs from old customers.", s:"emphasis"},
+      {t:"$11,000 he wasn't expecting.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"He told me: I still don't understand how it works.", s:"normal"},
+      {t:"He doesn't have to.", s:"emphasis"},
+    ],
+    cta:"Comment START if you want to see if your list qualifies."
+  },
+
+  {
+    id:"c1.7", type:"course", tag:"📚 Course · Week 1",
+    title:"Week 1 Recap — The 3 Steps",
+    duration:"60 sec", emotion:"OPPORTUNITY",
+    why:"Summary posts get saved. Sets up the next two weeks of content.",
+    hook:"Three steps. Here's the recap.",
+    lines:[
+      {t:"Step one: email list activation.", s:"emphasis"},
+      {t:"Turn past customers into booked jobs.", s:"normal"},
+      {t:"Zero upfront. Revenue share on what we generate.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step two: AI website.", s:"emphasis"},
+      {t:"Answers, books, and follows up automatically.", s:"normal"},
+      {t:"One setup fee. One monthly.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step three: missed call text back.", s:"emphasis"},
+      {t:"Every missed call gets an instant text.", s:"normal"},
+      {t:"That text books jobs while you're on a job.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Start with step one. It costs you nothing to try.", s:"emphasis"},
+      {t:"Next week: the full breakdown of email list activation.", s:"normal"},
+    ],
+    cta:"Follow so you don't miss next week. Which step do you need most? Drop 1, 2, or 3."
+  },
+
+  // WEEK 2 — EMAIL LIST ACTIVATION
+  {
+    id:"c2.1", type:"course", tag:"📚 Course · Week 2",
+    title:"Your Email List Is Printing Money. You Just Haven't Turned It On.",
+    duration:"45–60 sec", emotion:"LOSS",
+    why:"Strong hook. Reframes the list as an asset, not a chore.",
+    hook:"You have a list of people who already paid you. Already trust you. And you email them once a quarter.",
+    lines:[
+      {t:"That's not a strategy.", s:"normal"},
+      {t:"That's a missed opportunity.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Think about what that list actually is.", s:"normal"},
+      {t:"Real people with real properties.", s:"normal"},
+      {t:"Who already said yes to you once.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Getting a past customer to book again?", s:"normal"},
+      {t:"Five times easier than getting a new one.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"AI can write to that list for you.", s:"normal"},
+      {t:"Personal. Timely. Relevant.", s:"normal"},
+      {t:"While you're on a job site.", s:"emphasis"},
+      {t:"And we only charge you when it works.", s:"emphasis"},
+    ],
+    cta:"Comment LIST — tell me how big yours is and I'll tell you what it's worth."
+  },
+
+  {
+    id:"c2.2", type:"course", tag:"📚 Course · Week 2",
+    title:"How Email Activation Actually Works",
+    duration:"75 sec", emotion:"OPPORTUNITY",
+    why:"Walks through the process. Demystifies it. Owners want to understand before they say yes.",
+    hook:"Here's exactly what happens when we activate your email list. No tech talk.",
+    lines:[
+      {t:"Step one: you give us your customer list.", s:"normal"},
+      {t:"Names, emails, what services they've had.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step two: AI segments the list.", s:"normal"},
+      {t:"Past customers. Lapsed accounts. High-value clients.", s:"normal"},
+      {t:"Each group gets a different message.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step three: AI writes the campaigns.", s:"normal"},
+      {t:"Seasonal timing. Personal tone. Your voice.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step four: campaigns go out.", s:"normal"},
+      {t:"Customers reply. Jobs get booked.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Step five: we track every dollar.", s:"normal"},
+      {t:"You pay us a percentage of what we generate.", s:"normal"},
+      {t:"Nothing if we generate nothing.", s:"emphasis"},
+    ],
+    cta:"Comment HOW if you want to see a sample campaign."
+  },
+
+  {
+    id:"c2.3", type:"course", tag:"📚 Course · Week 2",
+    title:"What a 500-Person List Is Worth",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"Puts a real number on the opportunity. Owners love math that works in their favor.",
+    hook:"Let me show you the math on a 500-person customer list.",
+    lines:[
+      {t:"500 past customers.", s:"normal"},
+      {t:"10% respond to a well-timed campaign.", s:"normal"},
+      {t:"That's 50 people.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Half book a job.", s:"normal"},
+      {t:"25 jobs.", s:"emphasis"},
+      {t:"At $800 average? That's $20,000.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"From one campaign.", s:"normal"},
+      {t:"To people who already trust you.", s:"normal"},
+      {t:"Without spending a dollar on ads.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"And you only paid us after those jobs were booked.", s:"normal"},
+      {t:"How many people are on your list?", s:"emphasis"},
+    ],
+    cta:"Drop your list size below. I'll tell you what it could generate."
+  },
+
+  {
+    id:"c2.4", type:"course", tag:"📚 Course · Week 2",
+    title:"The Seasonal Campaign That Books 15 Jobs in a Week",
+    duration:"60 sec", emotion:"OPPORTUNITY",
+    why:"Concrete result. Makes it feel real and close.",
+    hook:"Spring is coming. Your past customers are about to start thinking about their property.",
+    lines:[
+      {t:"Will they think of you?", s:"emphasis"},
+      {t:"Or will they Google someone else?", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"The right message at the right time changes everything.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Something like:", s:"normal"},
+      {t:"Hey, spring is around the corner.", s:"normal"},
+      {t:"We serviced your property last year.", s:"normal"},
+      {t:"Want to get on the schedule before we book out?", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Simple. Personal. Timely.", s:"emphasis"},
+      {t:"AI sends that to your whole list in their name, with their history.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"One owner ran this campaign: 15 jobs in 6 days.", s:"emphasis"},
+      {t:"$18,000 from people who already knew him.", s:"emphasis"},
+    ],
+    cta:"Comment SPRING to see the exact campaign we used."
+  },
+
+  {
+    id:"c2.5", type:"course", tag:"📚 Course · Week 2",
+    title:"Why Performance-Based Pricing Is Rare",
+    duration:"60 sec", emotion:"STATUS",
+    why:"Builds trust. Explains the model. Addresses skepticism directly.",
+    hook:"Most marketing agencies charge you whether they get results or not. We don't.",
+    lines:[
+      {t:"Here's why.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"If we only make money when you make money?", s:"normal"},
+      {t:"We are extremely motivated to make you money.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"No incentive to send garbage emails.", s:"normal"},
+      {t:"No incentive to pad campaigns with fluff.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Every message has to work.", s:"emphasis"},
+      {t:"Because if it doesn't — we don't get paid.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"That's aligned incentives.", s:"normal"},
+      {t:"We win when you win.", s:"emphasis"},
+      {t:"Not before.", s:"normal"},
+    ],
+    cta:"Comment RISK to learn more about how we structure the revenue share."
+  },
+
+  {
+    id:"c2.6", type:"course", tag:"📚 Course · Week 2",
+    title:"What Happens If You Never Do This",
+    duration:"45 sec", emotion:"LOSS",
+    why:"Cost of inaction framing. Creates urgency without being pushy.",
+    hook:"Every month you don't activate your email list — a competitor probably is.",
+    lines:[
+      {t:"Your past customers are not loyal by default.", s:"normal"},
+      {t:"They're loyal because someone keeps showing up.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"If you go quiet for a year?", s:"normal"},
+      {t:"And a competitor sends one well-timed message?", s:"normal"},
+      {t:"That customer is gone.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Not because they were unhappy with you.", s:"normal"},
+      {t:"Because they forgot you existed.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Your list degrades 20% per year.", s:"normal"},
+      {t:"The best time to activate was last year.", s:"normal"},
+      {t:"Second best time is now.", s:"emphasis"},
+    ],
+    cta:"Comment LIST — let's see what we can do with what you have."
+  },
+
+  {
+    id:"c2.7", type:"course", tag:"📚 Course · Week 2",
+    title:"Week 2 Recap — Email List Activation",
+    duration:"60 sec", emotion:"OPPORTUNITY",
+    why:"Recap drives saves and shares. Sets up Week 3.",
+    hook:"Week 2 done. Everything you need to know about email list activation.",
+    lines:[
+      {t:"One. Your list is worth more than you think.", s:"normal"},
+      {t:"500 customers. One campaign. $20K.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Two. The process is simple.", s:"normal"},
+      {t:"You give us the list. AI does the writing. You get the bookings.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Three. You don't pay unless it works.", s:"emphasis"},
+      {t:"Revenue share only. Zero upfront risk.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Four. Best campaigns are seasonal and personal.", s:"normal"},
+      {t:"Right message. Right time. Right person.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Next week: step two. The AI website that books jobs while you sleep.", s:"emphasis"},
+    ],
+    cta:"Which part hit hardest? Drop it in the comments. Follow for Step 2 next week."
+  },
+
+  // WEEK 3 — AI WEBSITE
+  {
+    id:"c3.1", type:"course", tag:"📚 Course · Week 3",
+    title:"Your Website Is a Brochure. It Should Be an Employee.",
+    duration:"45–60 sec", emotion:"LOSS",
+    why:"Strong reframe. Every owner will feel this.",
+    hook:"Your website has one job right now. Make you look good. That's the wrong job.",
+    lines:[
+      {t:"The right job:", s:"normal"},
+      {t:"Answer leads. Book jobs. Follow up automatically.", s:"emphasis"},
+      {t:"Without you touching anything.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Your site should work like your best employee.", s:"normal"},
+      {t:"Available 24 hours a day.", s:"normal"},
+      {t:"Never misses a lead.", s:"emphasis"},
+      {t:"Never forgets to follow up.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Right now most service sites do none of that.", s:"normal"},
+      {t:"Someone fills out a form at 9pm.", s:"normal"},
+      {t:"Nothing happens.", s:"emphasis"},
+      {t:"They book someone else by morning.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Our AI website responds in under 2 minutes.", s:"normal"},
+      {t:"Every time. Even on Sunday night.", s:"emphasis"},
+    ],
+    cta:"Follow — this week I'm showing you exactly what this looks like."
+  },
+
+  {
+    id:"c3.2", type:"course", tag:"📚 Course · Week 3",
+    title:"What Should Happen in the First 5 Minutes",
+    duration:"75 sec", emotion:"OPPORTUNITY",
+    why:"Walkthrough content. Owners can picture this working for them immediately.",
+    hook:"Someone just hit submit on your website. Here's what should happen next.",
+    lines:[
+      {t:"Minute one.", s:"emphasis"},
+      {t:"They get a text. Instant.", s:"normal"},
+      {t:"Hey, thanks for reaching out. What service are you looking for?", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"That message does three things.", s:"normal"},
+      {t:"Confirms you're real. Keeps them warm. Starts a conversation.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Minutes two and three.", s:"emphasis"},
+      {t:"The lead is logged automatically.", s:"normal"},
+      {t:"No spreadsheet. No sticky note.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Minutes four and five.", s:"emphasis"},
+      {t:"Booking link goes out. They pick a time.", s:"normal"},
+      {t:"You wake up to a confirmed appointment.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Most companies call back 6 hours later.", s:"normal"},
+      {t:"If you respond in 2 minutes? You win almost every time.", s:"emphasis"},
+    ],
+    cta:"Comment SITE to see what we'd build for your business."
+  },
+
+  {
+    id:"c3.3", type:"course", tag:"📚 Course · Week 3",
+    title:"What the AI Website Costs",
+    duration:"45 sec", emotion:"RELIEF",
+    why:"Transparent pricing builds trust. No surprises.",
+    hook:"I'm going to tell you exactly what this costs. No runaround.",
+    lines:[
+      {t:"One setup fee.", s:"emphasis"},
+      {t:"Covers the build, the automation, the integrations.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"One monthly fee.", s:"emphasis"},
+      {t:"Covers hosting, updates, and support.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"That's it. Two numbers.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"No retainer traps. No add-on surprises.", s:"normal"},
+      {t:"The site is yours.", s:"normal"},
+      {t:"We just keep it running and improving.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Most owners make back the setup fee in the first month.", s:"emphasis"},
+      {t:"From jobs that would have been lost without it.", s:"normal"},
+    ],
+    cta:"Comment SITE and I'll send you the exact numbers."
+  },
+
+  {
+    id:"c3.4", type:"course", tag:"📚 Course · Week 3",
+    title:"I Tested 20 Service Company Websites",
+    duration:"75 sec", emotion:"STATUS",
+    why:"Data-backed social proof. Very shareable.",
+    hook:"Last month I filled out contact forms on 20 service company websites. Here's what happened.",
+    lines:[
+      {t:"5 never responded. At all.", s:"emphasis"},
+      {t:"8 responded within 24 hours. Email only.", s:"normal"},
+      {t:"4 responded within a few hours.", s:"normal"},
+      {t:"2 responded in under 5 minutes.", s:"emphasis"},
+      {t:"Automated text. Booking link. Confirmation.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Which 2 would you have booked?", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"The other 18 had fine websites.", s:"normal"},
+      {t:"But the moment someone showed interest?", s:"normal"},
+      {t:"They disappeared.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"The bar is that low.", s:"normal"},
+      {t:"Show up fast. You win.", s:"emphasis"},
+    ],
+    cta:"When did you last test your own contact form? Worth doing today."
+  },
+
+  {
+    id:"c3.5", type:"course", tag:"📚 Course · Week 3",
+    title:"The Follow-Up Most Sites Never Do",
+    duration:"60 sec", emotion:"LOSS",
+    why:"Reveals a gap they didn't know they had.",
+    hook:"Most service company websites drop the ball after the first message.",
+    lines:[
+      {t:"They respond once.", s:"normal"},
+      {t:"Customer goes quiet.", s:"normal"},
+      {t:"Site does nothing.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Our AI site follows up automatically.", s:"normal"},
+      {t:"Day three: checking in. Any questions?", s:"normal"},
+      {t:"Day seven: we have a crew in your area this week.", s:"normal"},
+      {t:"Day fourteen: I don't want this to fall through the cracks.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Most jobs close between touch three and five.", s:"normal"},
+      {t:"Most sites make one touch.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"That gap is where your revenue is hiding.", s:"emphasis"},
+    ],
+    cta:"Comment FOLLOW and I'll show you the exact sequence."
+  },
+
+  {
+    id:"c3.6", type:"course", tag:"📚 Course · Week 3",
+    title:"The Site That Booked 11 Jobs While the Owner Was on Vacation",
+    duration:"60 sec", emotion:"RELIEF",
+    why:"The dream outcome as reality. Very compelling.",
+    hook:"A client texted me last summer. He was in Mexico. His site had booked 11 jobs that week.",
+    lines:[
+      {t:"He did not touch anything.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Leads came in. Site responded instantly.", s:"normal"},
+      {t:"Booking links went out. Jobs got confirmed.", s:"normal"},
+      {t:"Follow-up sequences ran automatically.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"He told me:", s:"normal"},
+      {t:"This is the first vacation in 4 years where I didn't check my phone.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"That's what we're building.", s:"normal"},
+      {t:"Not just a website.", s:"normal"},
+      {t:"A system that runs without you.", s:"emphasis"},
+    ],
+    cta:"Comment SITE to see what we'd build for your business."
+  },
+
+  {
+    id:"c3.7", type:"course", tag:"📚 Course · Week 3",
+    title:"Week 3 Recap — The AI Website",
+    duration:"60 sec", emotion:"OPPORTUNITY",
+    why:"Recap. Sets up Week 4 — missed calls.",
+    hook:"Week 3. AI website. Here's what matters.",
+    lines:[
+      {t:"One. Answer, book, follow up automatically.", s:"normal"},
+      {t:"If it doesn't do all three — it's a brochure.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Two. Speed wins.", s:"normal"},
+      {t:"Under 5 minutes beats 90% of competitors.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Three. Five touches. Most sites do one.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Four. One setup fee. One monthly. That's it.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Next week: step three. Missed call text back.", s:"normal"},
+      {t:"The simplest system that wins the most jobs.", s:"emphasis"},
+    ],
+    cta:"Follow for Week 4. Which step are you closest to? Drop 1, 2, or 3."
+  },
+
+  // WEEKS 4–10 STUBS
+  ...[
+    { w:4, lessons:[
+      {id:"c4.1", t:"Every Missed Call Is a Missed Job", h:"You're on a job site. Someone calls. You don't pick up. That job is probably gone."},
+      {id:"c4.2", t:"What Missed Call Text Back Actually Does", h:"The second you miss a call — they get a text. Here's what happens next."},
+      {id:"c4.3", t:"The 5-Minute Response Rule", h:"Leads not contacted in 5 minutes are 10x less likely to close."},
+      {id:"c4.4", t:"How to Never Lose a Lead While On a Job", h:"Your system responds. You focus on the work. No leads slip through."},
+      {id:"c4.5", t:"The Text That Books Jobs", h:"The exact message that turns a missed call into a booked appointment."},
+      {id:"c4.6", t:"One Owner Added $3,200 a Month From Calls He Was Already Getting", h:"The leads were already coming in. He was just losing them."},
+      {id:"c4.7", t:"Week 4 Recap — Missed Call Text Back", h:"The simplest system with the fastest payback."},
+    ]},
+    { w:5, lessons:[
+      {id:"c5.1", t:"What All 3 Steps Look Like Running Together", h:"Email activation plus AI website plus missed call text back. Here's what that does."},
+      {id:"c5.2", t:"The Owner Who Added $400K in Year One", h:"Three systems. One year. Here's what changed."},
+      {id:"c5.3", t:"How Long Before You See Results?", h:"Email: first campaign in a week. Website: first booking same day. Missed call: first text within hours."},
+      {id:"c5.4", t:"What You Actually Have to Do (Less Than You Think)", h:"Give us the list, approve the site, turn on the system. That's it."},
+      {id:"c5.5", t:"The Compounding Effect of All 3 Running", h:"Month 1 is good. Month 6 is great. Month 12 changes your business."},
+      {id:"c5.6", t:"Why Most Owners Wait Too Long to Start", h:"The cost of waiting one more month is real. Here's the math."},
+      {id:"c5.7", t:"Week 5 Recap — All 3 Systems Combined", h:"What full AI automation looks like for a service company."},
+    ]},
+    { w:6, lessons:[
+      {id:"c6.1", t:"What AI Automation Is NOT", h:"It's not a robot. Not complicated. Not going to replace your team."},
+      {id:"c6.2", t:"The 3 Things Every Service Company Should Automate First", h:"In this order. For these exact reasons."},
+      {id:"c6.3", t:"Why Your Competitors Are Already Doing This", h:"The companies winning in your market right now have something you don't yet."},
+      {id:"c6.4", t:"The Tools Running Under the Hood", h:"No fluff. Here's exactly what we use and why."},
+      {id:"c6.5", t:"What Happens If the Automation Makes a Mistake", h:"Fair question. Here's how we handle it."},
+      {id:"c6.6", t:"How to Explain This to Your Team", h:"Your crew doesn't need to understand it. Here's how to frame it simply."},
+      {id:"c6.7", t:"Week 6 Recap — Understanding AI Automation", h:"The simple version that actually matters for your business."},
+    ]},
+    { w:7, lessons:[
+      {id:"c7.1", t:"The Difference Between Busy and Growing", h:"Most service owners are busy. Very few are growing intentionally."},
+      {id:"c7.2", t:"How to Win Customers Who Ghost After One Quote", h:"They didn't say no. They just need a nudge. Here's the automated nudge."},
+      {id:"c7.3", t:"5-Star Reviews on Autopilot", h:"Timing is everything. Here's when to ask and what to say."},
+      {id:"c7.4", t:"How to Turn One Job Into Three From the Same Customer", h:"Past customers. Referrals. Follow-up offers. One system captures all three."},
+      {id:"c7.5", t:"The Retention Campaign That Runs Every Spring", h:"One message. Whole list. 15 jobs in a week. Every year."},
+      {id:"c7.6", t:"Why the Best Customers Come Back Without Being Asked", h:"The post-job sequence that builds loyalty automatically."},
+      {id:"c7.7", t:"Week 7 Recap — Keeping Customers for Life", h:"Acquisition is hard. Retention is easy. Automate the easy part."},
+    ]},
+    { w:8, lessons:[
+      {id:"c8.1", t:"How Much Revenue Should Your List Be Generating?", h:"A benchmark most owners don't know — and what to do if you're below it."},
+      {id:"c8.2", t:"The Website Metrics That Actually Matter", h:"Three numbers that tell you if your site is working."},
+      {id:"c8.3", t:"How to Know If Missed Call Text Back Is Paying Off", h:"What to measure. When. What good looks like."},
+      {id:"c8.4", t:"The ROI Calculation Every Owner Should Run", h:"Revenue generated divided by what you paid. Here's the math."},
+      {id:"c8.5", t:"What Zero Upfront Cost Means Long-Term", h:"The performance model explained fully."},
+      {id:"c8.6", t:"When to Add More Automation vs. Stay Simple", h:"Not every business needs everything. Here's how to know."},
+      {id:"c8.7", t:"Week 8 Recap — Measuring What's Working", h:"The numbers. The benchmarks. What good looks like."},
+    ]},
+    { w:9, lessons:[
+      {id:"c9.1", t:"The Owner Who Stepped Back in 90 Days", h:"Three systems running. 90 days. 15 hours a week back."},
+      {id:"c9.2", t:"What It Feels Like When Your Business Runs Without You", h:"Real owner. Real quote. Real result."},
+      {id:"c9.3", t:"The Moment Everything Clicked", h:"The first time the system booked a job while they were asleep."},
+      {id:"c9.4", t:"How to Build on the 3 Steps After They're Running", h:"Once all three are live — here's what to add next."},
+      {id:"c9.5", t:"The Business Worth $2M vs. $4M", h:"Same revenue. Different systems. Double the valuation."},
+      {id:"c9.6", t:"Why I Focus Only on Service Companies", h:"I know this world. I've run one. Here's what that means for you."},
+      {id:"c9.7", t:"Week 9 Recap — The Business on Autopilot", h:"What life looks like when all three systems are running."},
+    ]},
+    { w:10, lessons:[
+      {id:"c10.1", t:"Where AI Automation for Service Companies Is Going", h:"The next 2 years. What's coming. Why now is the best time to start."},
+      {id:"c10.2", t:"The Companies That Will Win in This Market", h:"Not the biggest ones. The most automated ones."},
+      {id:"c10.3", t:"What Happens to Owners Who Wait", h:"Not a scare tactic. Just the math."},
+      {id:"c10.4", t:"10-Week Recap — Everything We Covered", h:"Three steps. In order. Start with the one that costs nothing."},
+      {id:"c10.5", t:"The Most Common Question I Get", h:"Do you have to be tech savvy? No. Here's why."},
+      {id:"c10.6", t:"Why I Built Service Ranch", h:"My story. My background. Why this matters to me."},
+      {id:"c10.7", t:"What's Next — Season 2", h:"The next 10 weeks. Here's what we're covering."},
+    ]},
+  ].flatMap(({w, lessons}) => lessons.map(l => ({
+    id: l.id, type:"course", tag:`📚 Course · Week ${w}`,
+    title: l.t, duration:"1–2 min", emotion:["LOSS","RELIEF","STATUS","OPPORTUNITY"][(parseInt(l.id.split('.')[1])-1)%4],
+    why:"Builds authority and drives owners toward the 3-step offering.",
+    hook: l.h,
+    lines:[
+      {t:`HOOK: "${l.h}"`, s:"emphasis"},
+      {t:"[Write 3–4 key points from your direct experience]", s:"pause"},
+      {t:"Short sentences. Specific numbers. Real stories.", s:"pause"},
+      {t:"End with one clear takeaway.", s:"pause"},
+    ],
+    cta:"[Add your keyword CTA or question]"
+  }))),
+
+  // CONVERSATION POSTS
+  {
+    id:"cv1", type:"convo", tag:"💬 Conversation",
+    title:"Owner Hadn't Emailed His List in 14 Months",
+    duration:"45 sec", emotion:"LOSS",
+    why:"Pure story. No pitch. Owners will see themselves in this.",
+    hook:"Talked to a landscaping owner last week. 1,200 people on his email list.",
+    lines:[
+      {t:"Hadn't emailed them in 14 months.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"I asked him why.", s:"normal"},
+      {t:"He said: I don't know what to say to them.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"We ran one campaign.", s:"normal"},
+      {t:"Spring cleanup offer. Three emails over two weeks.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"22 jobs booked.", s:"emphasis"},
+      {t:"$26,000 from people who already trusted him.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"He knew what to say.", s:"normal"},
+      {t:"He just needed a system to say it.", s:"emphasis"},
+    ],
+    cta:"[No CTA — pure story]"
+  },
+
+  {
+    id:"cv2", type:"convo", tag:"💬 Conversation",
+    title:"Missing 8 Calls a Day",
+    duration:"45 sec", emotion:"LOSS",
+    why:"Quantifies a pain every owner knows but hasn't measured.",
+    hook:"Asked an owner to count how many calls he missed in one week. He came back with 40.",
+    lines:[
+      {t:"40 missed calls in 5 days.", s:"emphasis"},
+      {t:"8 a day.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"He thought it was maybe 5 or 6 total.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Average job: $900.", s:"normal"},
+      {t:"20% of those callers were ready to book.", s:"normal"},
+      {t:"That's 8 missed jobs a week.", s:"emphasis"},
+      {t:"$7,200 a week.", s:"emphasis"},
+      {t:"$375,000 a year.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Missed calls aren't a small problem.", s:"normal"},
+      {t:"They're the problem.", s:"emphasis"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv3", type:"convo", tag:"💬 Conversation",
+    title:"Website Last Updated in 2021",
+    duration:"45 sec", emotion:"LOSS",
+    why:"Very relatable. Most owners know their site is behind.",
+    hook:"A $4M landscaping company showed me their website last month.",
+    lines:[
+      {t:"Last updated in 2021.", s:"normal"},
+      {t:"Contact form went to an email he checked twice a week.", s:"emphasis"},
+      {t:"No booking. No automation. No follow-up.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"I asked: how many leads do you think you've lost in 3 years?", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"He didn't answer.", s:"normal"},
+      {t:"He just stared at the screen.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"The site wasn't costing him money directly.", s:"normal"},
+      {t:"It was silently losing every lead that didn't get called back fast enough.", s:"emphasis"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv4", type:"convo", tag:"💬 Conversation",
+    title:"First Job Booked at 2am",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"The dream result. Short and vivid.",
+    hook:"Client texted me last month. 2am. Couldn't sleep.",
+    lines:[
+      {t:"He said: someone just booked a job from the website.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"2am on a Wednesday.", s:"normal"},
+      {t:"Automated response went out in 90 seconds.", s:"normal"},
+      {t:"Customer clicked the booking link. Picked a time. Confirmed.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Owner was asleep.", s:"emphasis"},
+      {t:"His business was working.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"He said: this is the first time in 11 years it didn't feel like it was all on me.", s:"normal"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv5", type:"convo", tag:"💬 Conversation",
+    title:"He Paid Zero. Got 19 Jobs.",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"The performance model in action.",
+    hook:"Owner did his first email activation campaign last quarter.",
+    lines:[
+      {t:"Paid us nothing upfront.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Campaign went to 800 past customers.", s:"normal"},
+      {t:"19 jobs over 3 weeks.", s:"emphasis"},
+      {t:"$22,800 in revenue.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"He paid us our percentage after jobs were invoiced.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"He said: I've tried Facebook ads, Google ads, yard signs.", s:"normal"},
+      {t:"This is the first time I only paid for what actually worked.", s:"emphasis"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv6", type:"convo", tag:"💬 Conversation",
+    title:"The Text That Saved a $1,400 Job",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"Specific and vivid. Shows the missed call system working.",
+    hook:"Owner missed a call Tuesday morning. He was knee-deep in a job.",
+    lines:[
+      {t:"Old system: voicemail. Maybe called back by evening.", s:"normal"},
+      {t:"New system: instant text in 45 seconds.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Hey, missed your call. What service were you looking for?", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"Customer replied in a minute.", s:"normal"},
+      {t:"Needed a spring cleanup. 2 acres.", s:"normal"},
+      {t:"$1,400 job.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"Booked by noon. Owner still on the job site.", s:"emphasis"},
+      {t:"Never even knew the call came in.", s:"normal"},
+      {t:"The system just worked.", s:"emphasis"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv7", type:"convo", tag:"💬 Conversation",
+    title:"The Email His Customer Had Been Waiting For",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"The customer's perspective. Unexpected framing.",
+    hook:"Got a message from a client last week. One of his customers replied to an AI campaign.",
+    lines:[
+      {t:"Customer said: I was just thinking about calling you.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"She'd used his service 18 months ago.", s:"normal"},
+      {t:"Been meaning to book again.", s:"normal"},
+      {t:"Just kept forgetting.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"The email showed up at the right time.", s:"normal"},
+      {t:"Mentioned her previous service. She booked in 10 minutes.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"She wasn't lost.", s:"normal"},
+      {t:"She was just waiting to be reminded.", s:"emphasis"},
+      {t:"Most of your past customers are in that exact position.", s:"normal"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv8", type:"convo", tag:"💬 Conversation",
+    title:"Owner Thought His List Was Too Small",
+    duration:"45 sec", emotion:"RELIEF",
+    why:"Overcomes a common objection before it becomes one.",
+    hook:"Owner told me: I only have 200 people on my list. That's not enough to bother with.",
+    lines:[
+      {t:"I ran the math for him.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"200 people. 10% response. 20 people.", s:"normal"},
+      {t:"Half book: 10 jobs.", s:"emphasis"},
+      {t:"At $900 average: $9,000.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"From 200 people.", s:"normal"},
+      {t:"He went quiet.", s:"emphasis"},
+      {t:"Then said: okay when can we start.", s:"normal"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv9", type:"convo", tag:"💬 Conversation",
+    title:"First Week After Going Live",
+    duration:"45 sec", emotion:"RELIEF",
+    why:"Makes the first result feel fast and real.",
+    hook:"New client went live with the AI website on a Monday.",
+    lines:[
+      {t:"By Wednesday: 3 new leads came in overnight.", s:"emphasis"},
+      {t:"All three got instant texts.", s:"normal"},
+      {t:"Two booked appointments.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"He called me Thursday morning.", s:"normal"},
+      {t:"He said: it's been 3 days and I already have 2 jobs I wouldn't have had.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"He paid for months of monthly fee in those 2 jobs.", s:"normal"},
+      {t:"Speed of response is not a small thing.", s:"normal"},
+      {t:"It's often the whole thing.", s:"emphasis"},
+    ],
+    cta:"[No CTA]"
+  },
+
+  {
+    id:"cv10", type:"convo", tag:"💬 Conversation",
+    title:"The Simplest Yes He'd Ever Said",
+    duration:"45 sec", emotion:"OPPORTUNITY",
+    why:"Frames the offer from the customer's perspective perfectly.",
+    hook:"Owner I spoke with recently said something I think about a lot.",
+    lines:[
+      {t:"He said: the email activation was the easiest yes I've ever said in business.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"I asked him why.", s:"normal"},
+      {t:"[pause]", s:"pause"},
+      {t:"He said: I literally had nothing to lose.", s:"emphasis"},
+      {t:"You don't charge me unless jobs come in.", s:"normal"},
+      {t:"Worst case: nothing happens. I owe you nothing.", s:"emphasis"},
+      {t:"[pause]", s:"pause"},
+      {t:"He was right.", s:"normal"},
+      {t:"Worst case: nothing changes.", s:"normal"},
+      {t:"Best case: $20,000 from a list he'd ignored for a year.", s:"emphasis"},
+    ],
+    cta:"[No CTA]"
+  },
+];
+
+// OFFER SCRIPTS
+
+
+const OFFER_SCRIPTS = [
+
+  // STEP 1: EMAIL LIST ACTIVATION
+  {
+    id:"o1", angle:"Step 1", angleLabel:"Email List Activation",
+    title:"We Only Get Paid When You Do",
+    hook:"I want to tell you about an offer that most business owners say is too good to be true.",
+    script:`I want to tell you about an offer that most owners say is too good to be true.
+
+[pause]
+
+We activate your email list with AI.
+
+We write the campaigns. We send them. We track every dollar.
+
+[pause]
+
+You don't pay us anything upfront.
+
+We take a percentage of the revenue we generate.
+
+Nothing if we generate nothing.
+
+[pause]
+
+The only thing you need is a list of past customers.
+
+That's it.
+
+[pause]
+
+If you have a list you haven't touched in a while — comment EMAIL below.
+
+I'll tell you what it could be worth.`,
+    cta:"Comment EMAIL — let's see what your list is worth."
+  },
+
+  {
+    id:"o2", angle:"Step 1", angleLabel:"Email List Activation",
+    title:"The Math on Your Sleeping List",
+    hook:"Before you spend another dollar on ads — let me show you something.",
+    script:`Before you spend another dollar on ads — let me show you something.
+
+[pause]
+
+You probably have a list of past customers.
+
+People who already paid you. Already trust you.
+
+[pause]
+
+That list is not a side project.
+
+That list is a revenue source.
+
+[pause]
+
+500 people. 10% response. 50 replies.
+
+Half book: 25 jobs.
+
+At $800 average: $20,000.
+
+From one campaign.
+
+To people who already know you.
+
+[pause]
+
+And you don't pay us until those jobs are invoiced.
+
+[pause]
+
+Comment EMAIL and I'll run the math on your list specifically.`,
+    cta:"Comment EMAIL — I'll calculate your list's potential."
+  },
+
+  {
+    id:"o3", angle:"Step 1", angleLabel:"Email List Activation",
+    title:"The Spring Campaign Is Coming",
+    hook:"Spring books out fast. The companies that win reach out to past customers first.",
+    script:`Spring books out fast.
+
+The companies that win reach out to past customers first.
+
+[pause]
+
+Not with ads.
+
+With the people who already trust them.
+
+[pause]
+
+Your past customers are about to start thinking about their property.
+
+The question is: will they think of you?
+
+Or will they Google someone else because you went quiet?
+
+[pause]
+
+We write and send seasonal campaigns to your list.
+
+You don't pay us unless jobs come in.
+
+[pause]
+
+Comment SPRING if you want a campaign ready before the season hits.`,
+    cta:"Comment SPRING — we'll get your campaign ready."
+  },
+
+  {
+    id:"o4", angle:"Step 1", angleLabel:"Email List Activation",
+    title:"Why We Use Performance-Based Pricing",
+    hook:"Most agencies charge you whether their work performs or not. We think that's backwards.",
+    script:`Most agencies charge you whether their work performs or not.
+
+We think that's backwards.
+
+[pause]
+
+If we only make money when you make money —
+
+We are extremely motivated to make you money.
+
+[pause]
+
+Every campaign has to work.
+
+Every message has to land.
+
+Because if it doesn't — we don't get paid.
+
+[pause]
+
+That's aligned incentives.
+
+We win when you win. Not before.
+
+[pause]
+
+If you have a past customer list — comment EMAIL.
+
+We'll show you what we'd do with it.`,
+    cta:"Comment EMAIL to get started."
+  },
+
+  // STEP 2: AI WEBSITE
+  {
+    id:"o5", angle:"Step 2", angleLabel:"AI Website",
+    title:"A Website That Works While You Sleep",
+    hook:"Your current website is waiting for you to do the follow-up. The AI website does it for you.",
+    script:`Your current website is waiting for you to do the follow-up.
+
+The AI website does it for you.
+
+[pause]
+
+Lead comes in at 11pm.
+
+Instant text goes out.
+
+Booking link. Confirmation. Reminder.
+
+All automatic.
+
+[pause]
+
+You wake up to a confirmed appointment.
+
+You didn't touch anything.
+
+[pause]
+
+One setup fee. One monthly fee.
+
+Most owners cover the setup in the first month from jobs that would have been lost.
+
+[pause]
+
+Comment SITE and I'll show you what we'd build for your business.`,
+    cta:"Comment SITE to see your custom build."
+  },
+
+  {
+    id:"o6", angle:"Step 2", angleLabel:"AI Website",
+    title:"What You Get for the Setup Fee",
+    hook:"I get asked a lot: what exactly do I get for the setup fee?",
+    script:`I get asked a lot: what exactly do I get for the setup fee?
+
+[pause]
+
+A site that responds to every lead in under 2 minutes.
+
+An automated booking flow — they pick a time, they get a confirmation.
+
+A 5-touch follow-up sequence for leads that don't book immediately.
+
+Review requests after every completed job.
+
+[pause]
+
+After that: one monthly fee.
+
+Covers hosting, support, and improvements.
+
+[pause]
+
+No retainer traps. The site is yours.
+
+We just keep it running.
+
+[pause]
+
+Comment SITE and I'll send you the exact numbers.`,
+    cta:"Comment SITE — I'll send you the full breakdown."
+  },
+
+  {
+    id:"o7", angle:"Step 2", angleLabel:"AI Website",
+    title:"Step 1 Funds Step 2",
+    hook:"I always tell owners to activate their email list first. Then get the AI website. Here's why.",
+    script:`I always tell owners: start with email list activation first.
+
+Then get the AI website.
+
+Here's why.
+
+[pause]
+
+Email activation costs you nothing upfront.
+
+The first campaign usually generates enough to cover the website setup fee.
+
+[pause]
+
+So by the time you're building the site?
+
+You've already seen what AI can do for your business.
+
+You're not buying on faith.
+
+You're buying on results you've already seen.
+
+[pause]
+
+Step one funds step two.
+
+Step two books more jobs going forward.
+
+[pause]
+
+Comment SITE if you're ready for step two.`,
+    cta:"Comment SITE — let's build your machine."
+  },
+
+  {
+    id:"o8", angle:"Step 2", angleLabel:"AI Website",
+    title:"The $500 Site vs. The AI Website",
+    hook:"You can get a website built for $500. Here's exactly what you get.",
+    script:`You can get a website built for $500.
+
+Here's what you get.
+
+[pause]
+
+Nice photos. Services listed. Contact form.
+
+Someone fills it out.
+
+Nothing happens.
+
+You call them back the next day.
+
+They already booked someone else.
+
+[pause]
+
+Here's what our AI website does.
+
+Lead comes in. Text goes out in 90 seconds.
+
+Booking link follows. Job gets confirmed.
+
+Review request goes out after completion.
+
+[pause]
+
+The $500 site looks good.
+
+The AI website makes money.
+
+[pause]
+
+Comment SITE to see the difference for your business.`,
+    cta:"Comment SITE — I'll show you exactly what we'd build."
+  },
+
+  // STEP 3: MISSED CALL TEXT BACK
+  {
+    id:"o9", angle:"Step 3", angleLabel:"Missed Call Text Back",
+    title:"Every Missed Call Gets a Text in 45 Seconds",
+    hook:"You miss a call. They get a text in 45 seconds. That text books jobs.",
+    script:`You miss a call.
+
+They get a text in 45 seconds.
+
+[pause]
+
+Hey, missed your call. What service were you looking for?
+
+[pause]
+
+They reply. You get the message when you're off the job.
+
+Or the system handles the booking automatically.
+
+[pause]
+
+You don't lose the job because you were busy doing the job.
+
+[pause]
+
+One setup fee. One monthly fee.
+
+Runs without you touching anything.
+
+[pause]
+
+Most owners add $2,000 to $5,000 a month from leads they were already getting but losing.
+
+[pause]
+
+Comment CALL and I'll show you how to set it up.`,
+    cta:"Comment CALL to get started."
+  },
+
+  {
+    id:"o10", angle:"Step 3", angleLabel:"Missed Call Text Back",
+    title:"The $375,000 Problem You Don't Know You Have",
+    hook:"Quick math. Tell me if this makes you uncomfortable.",
+    script:`Quick math.
+
+[pause]
+
+How many calls do you miss per day while you're on a job site?
+
+Let's say 8.
+
+20% are ready to book.
+
+That's 1.6 jobs per day.
+
+At $900 average: $1,440 per day.
+
+$7,200 per week.
+
+$375,000 per year.
+
+[pause]
+
+In leads you were already getting.
+
+That you were already paying for.
+
+That you lost because you were busy working.
+
+[pause]
+
+Missed call text back fixes this for one monthly fee.
+
+[pause]
+
+Comment CALL to see the math for your specific numbers.`,
+    cta:"Comment CALL — let's do the math for your business."
+  },
+
+  {
+    id:"o11", angle:"Step 3", angleLabel:"Missed Call Text Back",
+    title:"The Fastest System to Set Up and Pay Off",
+    hook:"Of the three things we do — missed call text back is the fastest setup and fastest payoff.",
+    script:`Of the three things we do —
+
+Missed call text back is the fastest to set up.
+
+And the fastest to pay off.
+
+[pause]
+
+We plug it in. We write the response message.
+
+It goes live.
+
+From that moment: every missed call gets a text.
+
+[pause]
+
+Most clients see a return in the first week.
+
+Because the leads were already coming in.
+
+They were just slipping away.
+
+[pause]
+
+One setup fee. One monthly fee.
+
+Works on top of whatever phone system you already have.
+
+[pause]
+
+Comment CALL to get the details.`,
+    cta:"Comment CALL — fastest setup, fastest payoff."
+  },
+
+  {
+    id:"o12", angle:"Step 3", angleLabel:"Missed Call Text Back",
+    title:"Why This Is Step 3 (Not Step 1)",
+    hook:"I tell owners to set up missed call text back last. Here's the reason.",
+    script:`I tell owners to set up missed call text back last.
+
+Not because it's least important.
+
+It might be the most urgent.
+
+[pause]
+
+It's because by the time you get here?
+
+You've already seen AI work for your business.
+
+Email activation generated real revenue.
+
+The website started booking jobs automatically.
+
+[pause]
+
+So when I say: one more system, one monthly fee, no missed calls ever again —
+
+You don't hesitate.
+
+Because you've already seen what this does.
+
+[pause]
+
+Want to skip ahead to step three? That's fine.
+
+Comment CALL and let's talk about it.`,
+    cta:"Comment CALL — skip the line if you're ready for step 3."
+  },
+];
+
+// ══════════════════════════════════════════════════════════════
+// WRITTEN POSTS
+// ══════════════════════════════════════════════════════════════
+const WRITTEN_POSTS = [
+  {
+    id:'w1.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 1',
+    title:'3 Steps. In This Order.',
+    duration:'LinkedIn post', emotion:'OPPORTUNITY',
+    why:'Sets up the whole framework. Highly saveable. Drives followers for the rest of the series.',
+    hook:'3 steps. In this order. Don\'t skip ahead.',
+    body:`3 steps. In this order. Don't skip ahead.
+
+Step 1: Activate your email list.
+
+You have past customers who trust you.
+You're just not talking to them.
+
+We write the campaigns.
+We send them.
+We track every dollar that comes in.
+
+You pay us a percentage of what we generate.
+Zero upfront. Zero risk.
+
+Step 2: Get a website that books jobs.
+
+Not a brochure.
+A machine.
+
+Responds in under 2 minutes.
+Books automatically.
+Follows up 5 times.
+
+One setup fee. One monthly fee.
+
+Step 3: Never miss another call.
+
+You're on a job site.
+A lead calls.
+You miss it.
+
+We send a text in 45 seconds.
+That text books a job.
+While you're still on the roof.
+
+Why this order:
+
+Step 1 costs you nothing.
+Step 1 revenue pays for Step 2.
+Steps 1 and 2 make Step 3 obvious.
+
+Start with the one that costs you nothing.`,
+    cta:'Comment EMAIL — I\'ll tell you if your list qualifies for Step 1.'
+  },
+  {
+    id:'w1.2', type:'written', format:'caption',
+    tag:'✍️ Written · Week 1',
+    title:'The Easiest Yes in Business',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Punchy standalone or reel caption. Very shareable. Low friction.',
+    hook:'What if you only paid when it worked?',
+    body:`What if you only paid when it worked?
+
+No retainer.
+No monthly fee.
+No "trust the process."
+
+Just: we generate revenue, you pay us a cut.
+We don't? You owe nothing.
+
+That's Step 1.
+
+Email list activation.
+Performance-based.
+Zero upfront.
+
+The only thing you need:
+A list of past customers.
+
+That list is sitting in your CRM right now.
+Doing absolutely nothing.`,
+    cta:'Comment EMAIL — let\'s see what yours is worth.'
+  },
+  {
+    id:'w1.3', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 1',
+    title:'Why the Order Matters',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Builds authority. Shows deep thinking. Owners share this one.',
+    hook:'I tell every service owner: same 3 steps, same order. Here\'s why.',
+    body:`I tell every service owner: same 3 steps, same order. Here's why.
+
+Step 1 first.
+
+Zero risk to try.
+Performance-based pricing.
+You literally cannot lose money.
+
+If it doesn't work — you owe nothing.
+If it works — you just proved AI generates real revenue for your business.
+
+Step 2 second.
+
+Now you've seen the results.
+The setup fee doesn't feel scary.
+It's covered by what Step 1 already made.
+
+You're not buying on hope.
+You're buying on proof.
+
+Step 3 third.
+
+By now you trust the process.
+When I say "one more system, one monthly fee, never lose a call again" —
+
+You don't hesitate.
+
+Because you've already seen what steps 1 and 2 can do.
+
+Each step builds trust.
+Each step funds the next.
+Each step compounds on the last.
+
+The order isn't random.
+It's designed.`,
+    cta:'Drop 1, 2, or 3 — which step do you need most right now?'
+  },
+  {
+    id:'w1.4', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 1',
+    title:'3 Steps to AI Automation (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Carousels drive saves and shares. Each slide is one swipe of value.',
+    hook:'Most service companies are leaving $50K+ on the table. Here are the 3 AI steps that fix it.',
+    body:`SLIDE 1 — Cover:
+Most service companies are leaving $50K+ on the table.
+3 AI steps that fix it.
+In this order. 👇
+
+SLIDE 2 — Step 1:
+Email List Activation
+
+→ Past customers. Already trust you.
+→ AI writes the campaigns.
+→ You approve. We send.
+→ You pay us only when jobs come in.
+
+Zero upfront cost.
+
+SLIDE 3 — Step 2:
+AI Website
+
+→ Responds to leads in under 2 min.
+→ Books appointments automatically.
+→ Follows up 5 times without you.
+
+One setup fee. One monthly fee.
+
+SLIDE 4 — Step 3:
+Missed Call Text Back
+
+→ You miss a call.
+→ They get a text in 45 seconds.
+→ Text becomes conversation.
+→ Conversation becomes booked job.
+
+Works while you're on a job site.
+
+SLIDE 5 — The Logic:
+Start with Step 1.
+It costs you nothing to try.
+
+Step 1 funds Step 2.
+Step 2 builds belief.
+Step 3 is a no-brainer.
+
+Save this. Share it with a service business owner.`,
+    cta:'Save this. Comment 1, 2, or 3 — which step do you need first?'
+  },
+  {
+    id:'w1.5', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 1',
+    title:'I\'m Not a Tech Person (Neither Are My Clients)',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Overcomes the #1 written objection. Very empathetic.',
+    hook:'Every owner I work with says the same thing: \'I\'m not a tech person.\'',
+    body:`Every owner I work with says the same thing: "I'm not a tech person."
+
+Neither are most of my clients.
+
+One of them runs a $3M landscaping company.
+Hadn't touched his email list in two years.
+Said the same thing on our first call.
+
+Here's everything he did:
+
+→ Gave us his customer list.
+→ Approved the copy we wrote.
+→ Did nothing else.
+
+First month: 9 jobs booked.
+$11,000 he wasn't expecting.
+
+He still doesn't know how it works.
+
+He doesn't have to.
+
+You don't need to understand the engine.
+You just need to see the car move.
+
+That's the whole thing.`,
+    cta:'Comment START — tell me what you\'re working with. We\'ll figure out step one.'
+  },
+  {
+    id:'w1.6', type:'written', format:'caption',
+    tag:'✍️ Written · Week 1',
+    title:'What AI Automation Actually Looks Like',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'Demystifies the concept in 12 lines. Easy to share.',
+    hook:'AI automation doesn\'t look like robots.',
+    body:`AI automation doesn't look like robots.
+
+For a service company it looks like this:
+
+A text going out to your past customers at the right time.
+In their name.
+Without you writing a word.
+
+Your website booking a job at 11pm.
+While you're asleep.
+
+A missed call turning into a conversation.
+While you're finishing a job.
+
+That's it.
+
+Not complicated.
+Just consistent.
+
+Consistent is what builds a real business.`,
+    cta:'Which one would help you most right now?'
+  },
+  {
+    id:'w1.7', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 1',
+    title:'Week 1 Recap — The 3 Steps',
+    duration:'LinkedIn post', emotion:'OPPORTUNITY',
+    why:'Recap posts get saved and shared. Great week-ender or standalone.',
+    hook:'Week 1 recap. The 3-step AI framework every service company needs.',
+    body:`Week 1 recap. The 3-step AI framework every service company needs.
+
+STEP 1: Email List Activation
+→ Performance-based. Zero upfront.
+→ We write it. You approve it. We send it.
+→ You pay us only when jobs come in.
+→ Best first step. Zero risk.
+
+STEP 2: AI Website
+→ Responds in under 2 minutes.
+→ Books automatically.
+→ Follows up 5 times without you touching it.
+→ Setup fee + monthly.
+
+STEP 3: Missed Call Text Back
+→ Every missed call = instant text in 45 sec.
+→ Text becomes a conversation.
+→ Conversation becomes a booked job.
+→ Setup fee + monthly.
+
+The logic:
+
+Step 1 has zero risk.
+Step 1 revenue funds Step 2.
+Steps 1 and 2 build the belief that makes Step 3 obvious.
+
+Start with the one that costs you nothing.
+
+That's Step 1.`,
+    cta:'Comment EMAIL to see if your list qualifies. Drop 1, 2, or 3 — which do you need most?'
+  },
+  {
+    id:'w2.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 2',
+    title:'Your Email List Is Printing Money. You Just Haven\'t Turned It On.',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'The core written argument for email activation. Drives saves.',
+    hook:'You have a list of people who already paid you. You email them twice a year.',
+    body:`You have a list of people who already paid you. You email them twice a year.
+
+That's the problem.
+
+Here's the math on a 500-person list:
+
+→ 10% respond to a well-timed campaign = 50 people
+→ 50% of those book a job = 25 jobs
+→ Average job: $800
+→ Total: $20,000
+
+From one campaign.
+To people who already trust you.
+Without spending a dollar on ads.
+
+And you only pay us after those jobs are invoiced.
+
+Acquiring a new customer costs 5-7x more than keeping an old one.
+
+Most service companies spend 90% of their marketing budget on acquisition.
+
+The most valuable asset in your business is already in your CRM.
+
+Doing nothing.`,
+    cta:'Drop your list size below. I\'ll run the math for you.'
+  },
+  {
+    id:'w2.2', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 2',
+    title:'How Email Activation Works (Carousel)',
+    duration:'Carousel · 6 slides', emotion:'OPPORTUNITY',
+    why:'Process carousels get saved and shared more than any other format.',
+    hook:'How AI email activation actually works. No tech required.',
+    body:`SLIDE 1 — Cover:
+How AI email activation works.
+No tech required.
+Here's the exact process. 👇
+
+SLIDE 2:
+Step 1: Give us your list.
+Names, emails, service history.
+That's it.
+We take it from here.
+
+SLIDE 3:
+Step 2: AI segments the list.
+Past customers get one message.
+Lapsed ones get another.
+High-value accounts get personalized outreach.
+Right message. Right person.
+
+SLIDE 4:
+Step 3: AI writes the campaigns.
+Seasonal. Personal. In your voice.
+We write it. You approve it.
+Usually takes 24 hours.
+
+SLIDE 5:
+Step 4: Campaigns go out.
+Customers reply.
+Jobs get booked.
+We track every dollar.
+
+SLIDE 6:
+Step 5: You pay us a percentage.
+Of the revenue we generated.
+Nothing if we generated nothing.
+Zero risk. Zero guessing. Just results.
+
+Save this. Share with a service business owner.`,
+    cta:'Comment EMAIL — let\'s talk about what we\'d do with your list.'
+  },
+  {
+    id:'w2.3', type:'written', format:'caption',
+    tag:'✍️ Written · Week 2',
+    title:'500 Past Customers = $20K Waiting',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'The math post. Short, punchy, highly shareable.',
+    hook:'500 past customers. One campaign. $20,000.',
+    body:`500 past customers. One campaign. $20,000.
+
+Here's the math:
+
+→ 500 people on your list
+→ 10% respond to a well-timed message = 50
+→ 50% book a job = 25 jobs
+→ $800 average job = $20,000
+
+You only pay us after those jobs are invoiced.
+
+No ads.
+No cold calls.
+No new leads.
+
+Just reaching back out to people who already said yes to you.
+
+How big is your list?`,
+    cta:'Drop your number below. I\'ll run the math for your specific situation.'
+  },
+  {
+    id:'w2.4', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 2',
+    title:'The Spring Campaign That Booked 15 Jobs in 6 Days',
+    duration:'LinkedIn post', emotion:'OPPORTUNITY',
+    why:'Specific story with real numbers. Owners will read every word.',
+    hook:'Spring is coming. Here\'s the campaign that booked 15 jobs in 6 days.',
+    body:`Spring is coming. Here's the campaign that booked 15 jobs in 6 days.
+
+Client had 800 past customers.
+Hadn't emailed them in 14 months.
+
+We sent 3 emails over 2 weeks.
+
+Email 1:
+"Spring is around the corner. We serviced your property last year and wanted to reach out before our schedule fills up."
+
+Email 2 (day 4, non-openers only):
+Same message. Different subject line.
+
+Email 3 (day 10):
+"Last chance before we're booked out. A few spots left this month."
+
+Results:
+
+15 jobs booked.
+$18,000 in revenue.
+From a list that hadn't been touched in over a year.
+
+The list wasn't dead.
+
+It was just ignored.`,
+    cta:'Comment SPRING — I\'ll show you what a campaign would look like for your list.'
+  },
+  {
+    id:'w2.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 2',
+    title:'Why We Only Charge When You Win',
+    duration:'Short caption', emotion:'STATUS',
+    why:'Explains the model in 10 lines. Builds massive trust.',
+    hook:'Most agencies charge you whether their work performs or not.',
+    body:`Most agencies charge you whether their work performs or not.
+
+We don't.
+
+Here's the logic:
+
+If we only get paid when you make money —
+
+We are extremely motivated to make you money.
+
+No reason to send garbage emails.
+No reason to inflate campaign counts.
+No reason to keep you on a retainer that doesn't work.
+
+Every message has to convert.
+
+Because if it doesn't —
+
+We don't get paid.`,
+    cta:'Comment RISK — I\'ll explain exactly how the revenue share model works.'
+  },
+  {
+    id:'w2.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 2',
+    title:'Every Year You Wait, the List Gets Colder',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Cost of inaction framing. Urgency without being pushy.',
+    hook:'Your email list loses 20% of its value every year you don\'t use it.',
+    body:`Your email list loses 20% of its value every year you don't use it.
+
+People move.
+Emails go cold.
+They forget who you are.
+They find someone else.
+
+Not because they were unhappy.
+
+Because you went quiet.
+
+Here's what one year of silence costs a $3M service company:
+
+→ 600 past customers
+→ 20% go cold this year = 120 people
+→ 10% were rebookable = 12 jobs
+→ Average job: $900
+→ $10,800 in revenue — gone
+
+Silently.
+Without you noticing.
+
+And every year you wait, the number grows.
+
+The best time to activate your list was last year.
+
+Second best time is now.`,
+    cta:'Comment LIST — we\'ll tell you exactly what we\'d do with yours.'
+  },
+  {
+    id:'w2.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 2',
+    title:'Email Activation Week 2 Recap (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Recap carousel gets saved. Perfect week-ender.',
+    hook:'Everything you need to know about email list activation. 5 slides.',
+    body:`SLIDE 1 — Cover:
+Email list activation.
+Everything you need to know.
+5 slides. 👇
+
+SLIDE 2 — What It Is:
+AI writes and sends campaigns to your past customers.
+We track every job that comes in.
+You pay us a percentage.
+Nothing upfront.
+
+SLIDE 3 — What You Need:
+→ A list of past customers (emails + history)
+That's genuinely it.
+We handle everything else.
+
+SLIDE 4 — What Results Look Like:
+→ 500-person list → $15K-$30K per campaign
+→ First results within 2 weeks
+→ Works best with seasonal timing
+→ Compounds every campaign
+
+SLIDE 5 — How to Start:
+Comment EMAIL below.
+We'll tell you if your list qualifies.
+And what it could be worth.
+Zero obligation.
+
+Save this. Share it.`,
+    cta:'Comment EMAIL. Zero obligation. I\'ll run the math on your list.'
+  },
+  {
+    id:'w3.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 3',
+    title:'Your Website Has One Job. Is It Doing It?',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Forces every owner to look at their site differently. Very high engagement.',
+    hook:'Most service company websites have one job: make the owner look good.',
+    body:`Most service company websites have one job: make the owner look good.
+
+Wrong job.
+
+The right job:
+Respond to leads.
+Book jobs.
+Follow up automatically.
+Without the owner touching anything.
+
+Test yours right now.
+
+Fill out your contact form.
+See what happens.
+
+If nothing happens in 5 minutes —
+You're failing the test.
+
+If nothing happens in an hour —
+You're losing jobs every week.
+
+Here's what should happen:
+
+→ Instant text to the lead (under 2 min)
+→ Automated booking link
+→ 5-touch follow-up for non-bookers
+→ Review request after job done
+
+I tested 20 service company sites last month.
+
+One responded in 90 seconds.
+
+The other 19?
+Most by end of day.
+Some never at all.
+
+Speed wins.`,
+    cta:'Comment SITE — I\'ll show you what we\'d build for your business.'
+  },
+  {
+    id:'w3.2', type:'written', format:'caption',
+    tag:'✍️ Written · Week 3',
+    title:'The 5-Minute Rule',
+    duration:'Short caption', emotion:'LOSS',
+    why:'One stat, maximum impact. Very easy to share.',
+    hook:'Leads not contacted in 5 minutes are 10x less likely to close.',
+    body:`Leads not contacted in 5 minutes are 10x less likely to close.
+
+10x.
+
+Not 2x.
+Not 20% worse.
+
+10 times less likely.
+
+Most service companies respond in 4-6 hours.
+
+The AI website responds in under 2 minutes.
+
+Every time.
+11pm on a Sunday.
+While you're with your family.
+While you're on a job site.
+
+The gap between 5 minutes and 4 hours?
+
+That's where your jobs are going.`,
+    cta:'Comment SITE to see what we\'d build for your business.'
+  },
+  {
+    id:'w3.3', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 3',
+    title:'What the AI Website Costs (No Runaround)',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Radical pricing transparency. Builds trust faster than any other post.',
+    hook:'I\'m going to tell you exactly what the AI website costs. No runaround.',
+    body:`I'm going to tell you exactly what the AI website costs. No runaround.
+
+One setup fee.
+Covers the build, the automation, the booking system, the follow-up sequences, and all the integrations.
+
+One monthly fee.
+Covers hosting, updates, support, and improvements as your business grows.
+
+That's it.
+Two numbers.
+
+No retainer traps.
+No "pay us forever or your site breaks."
+No surprise add-ons.
+
+The site is yours.
+
+We just keep it running.
+
+Most owners cover the setup fee in the first month.
+
+Not because we told them they would.
+
+Because leads that were already coming in —
+That they were losing to slow response times —
+Started converting.`,
+    cta:'Comment SITE — I\'ll send you the exact numbers.'
+  },
+  {
+    id:'w3.4', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 3',
+    title:'What Happens in the First 5 Minutes After a Lead Submits (Carousel)',
+    duration:'Carousel · 6 slides', emotion:'OPPORTUNITY',
+    why:'Process carousels get saved and shared. Owners can picture this working for them.',
+    hook:'Your lead just hit submit. Here\'s exactly what should happen next.',
+    body:`SLIDE 1 — Cover:
+Your lead just hit submit.
+Here's what should happen next.
+(Most sites get this completely wrong) 👇
+
+SLIDE 2 — Minute 1:
+They get a text. Instantly.
+"Hey, thanks for reaching out — what service are you looking for?"
+Confirms you're real.
+Starts the conversation.
+
+SLIDE 3 — Minutes 2-3:
+Lead is automatically logged.
+No spreadsheet. No sticky note.
+No "I'll follow up later."
+It's in the system before you know it exists.
+
+SLIDE 4 — Minutes 4-5:
+Booking link goes out.
+They pick a time.
+Confirmation sent.
+You wake up to a confirmed appointment.
+
+SLIDE 5 — If They Don't Book:
+Day 3: "Any questions about our services?"
+Day 7: "We have a crew in your area this week."
+Day 14: "I don't want this to fall through."
+Most jobs close between touch 3 and 5.
+
+SLIDE 6 — The Reality:
+Most sites do 1 touch.
+This system does 5.
+That gap is where your revenue is hiding.
+
+Save this. Comment SITE if you want this for your business.`,
+    cta:'Comment SITE — this is exactly what we\'d build for you.'
+  },
+  {
+    id:'w3.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 3',
+    title:'He Booked 11 Jobs on Vacation',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'The dream result in short form. Extremely shareable.',
+    hook:'He texted me from Mexico last summer.',
+    body:`He texted me from Mexico last summer.
+
+"11 jobs booked this week. Haven't touched anything."
+
+2am lead.
+Instant text.
+Booking link.
+Confirmed appointment.
+
+While he was sleeping.
+
+He said: "First vacation in 4 years where I didn't check my phone once."
+
+That's what the AI website does.
+
+Not just a site.
+
+A system that runs your business while you're living your life.`,
+    cta:'Comment SITE — what would your business look like if it ran without you?'
+  },
+  {
+    id:'w3.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 3',
+    title:'The Follow-Up Nobody Does (And Where the Money Hides)',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'The follow-up gap is a revelation for most owners in any format.',
+    hook:'Most service companies send one follow-up after a lead comes in.',
+    body:`Most service companies send one follow-up after a lead comes in.
+
+One.
+
+Research says most jobs close between touch 3 and 5.
+
+So companies are leaving the deal on the table at touch 1.
+
+Here's what the full sequence looks like:
+
+Day 0 (immediate): "Thanks for reaching out — what are you looking for?"
+Day 3: "Just checking in. Any questions?"
+Day 7: "We have a crew in your area this week."
+Day 14: "I don't want this to fall through the cracks."
+Day 21: Final message with seasonal urgency.
+
+5 touches.
+Automated.
+You don't write a single one.
+
+The AI website runs this for every lead.
+
+Automatically.
+Every time.
+
+The owners I work with aren't more aggressive than before.
+
+They're just consistent.
+
+Consistent beats aggressive every time.`,
+    cta:'Comment FOLLOW — I\'ll send you the exact sequence we use.'
+  },
+  {
+    id:'w3.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 3',
+    title:'AI Website Week 3 Recap (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Recap carousel. Gets saved and shared. Strong standalone too.',
+    hook:'The AI website in 5 key points.',
+    body:`SLIDE 1 — Cover:
+The AI website.
+5 things you need to know.
+Week 3 recap. 👇
+
+SLIDE 2:
+The job isn't to look good.
+The job is to respond, book, and follow up.
+Automatically. Every time.
+
+SLIDE 3:
+Speed is the differentiator.
+Under 2 minutes = you win most leads.
+Over 1 hour = you lose most leads.
+The bar is low. Clear it.
+
+SLIDE 4:
+The 5-touch follow-up.
+Most sites do 1 touch.
+This system does 5. Automatically.
+That's where the jobs are hiding.
+
+SLIDE 5 — Pricing:
+One setup fee.
+One monthly fee.
+No surprises. No traps.
+Comment SITE for the exact numbers.
+
+Save this. Share with a service business owner.`,
+    cta:'Comment SITE to build yours. Save this and share it.'
+  },
+  {
+    id:'w4.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 4',
+    title:'Every Missed Call Is $1,400 Walking Out the Door',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Specific dollar number creates urgency. Owners share this.',
+    hook:'I\'m going to make you uncomfortable for a second.',
+    body:`I'm going to make you uncomfortable for a second.
+
+Every missed call is roughly $1,400 walking out the door.
+
+Here's the math:
+
+Average job value: $900.
+Average close rate on a warm inbound call: 35%.
+$900 × 0.35 = $315 expected value per call.
+
+But wait.
+
+That customer would have come back.
+Referred someone.
+Bought again next spring.
+
+Lifetime value?
+3-5x that first job.
+
+$315 × 4 = roughly $1,400.
+
+Per missed call.
+
+If you miss 8 calls a day —
+That's $11,200 a day.
+$78,400 a week.
+
+Gone.
+
+Not to bad leads.
+Not to competition.
+
+Just missed.`,
+    cta:'Comment CALL — I\'ll show you how to stop losing them.'
+  },
+  {
+    id:'w4.2', type:'written', format:'caption',
+    tag:'✍️ Written · Week 4',
+    title:'The 45-Second Text',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'Simple, specific, visual. Easy to picture working for you.',
+    hook:'You miss a call. They get a text in 45 seconds.',
+    body:`You miss a call. They get a text in 45 seconds.
+
+It says:
+
+"Hey, we just missed your call! What can we help you with today?"
+
+They reply.
+You have a conversation.
+You book a job.
+
+All while you were on a job site.
+All without touching your phone.
+
+That lead didn't slip away.
+That job didn't go to your competitor.
+
+45 seconds.
+That's the gap between booked and lost.`,
+    cta:'Comment CALL — this system takes less than a week to set up.'
+  },
+  {
+    id:'w4.3', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 4',
+    title:'The $375,000 Problem You Don\'t Know You Have',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Big number, specific math. The most shareable post in week 4.',
+    hook:'Quick math. Stick with me.',
+    body:`Quick math. Stick with me.
+
+8 missed calls per day.
+(Industry average for a busy service company.)
+
+20% of those callers are ready to book.
+That's 1-2 jobs per day slipping away.
+
+Average job value: $900.
+
+1.5 missed jobs × $900 = $1,350 per day.
+$9,450 per week.
+$491,400 per year.
+
+Call it $375K after seasonality.
+
+From missed calls.
+
+Not bad leads.
+Not slow months.
+Not competition.
+
+Missed. Calls.
+
+The leads were already warm.
+They already picked up the phone.
+They already chose you.
+
+You just weren't there.`,
+    cta:'Comment CALL — the fix takes less than a week to set up.'
+  },
+  {
+    id:'w4.4', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 4',
+    title:'Missed Call Text Back: How It Works (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Process carousel. Owners can picture this running for them.',
+    hook:'You\'ll never lose a lead to a missed call again. Here\'s how.',
+    body:`SLIDE 1 — Cover:
+Missed call text back.
+You'll never lose a lead to a missed call again.
+Here's how. 👇
+
+SLIDE 2 — What Happens:
+You miss a call.
+45 seconds later —
+They get a text.
+"Hey, we just missed your call! What can we help you with today?"
+
+SLIDE 3 — The Conversation:
+They reply.
+AI handles the conversation.
+Qualifies the lead.
+Books the appointment.
+All without you.
+
+SLIDE 4 — The Numbers:
+→ 8 missed calls/day × 20% ready to book = 1-2 jobs/day
+→ 1.5 jobs × $900 avg = $1,350/day recovered
+→ $375,000+ per year
+From leads that were already warm.
+
+SLIDE 5 — Setup:
+One setup fee.
+One monthly fee.
+Live in less than a week.
+Fastest payback of all 3 systems.
+
+Comment CALL to get started.`,
+    cta:'Comment CALL — I\'ll walk you through exactly what this looks like for your business.'
+  },
+  {
+    id:'w4.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 4',
+    title:'Step 3 Has the Fastest Payback',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Positions missed call text back as the highest-ROI quick win.',
+    hook:'Of the 3 systems — this one pays off the fastest.',
+    body:`Of the 3 systems — this one pays off the fastest.
+
+Missed call text back.
+
+Here's why:
+
+The leads are already coming in.
+You already earned their interest.
+They already picked up the phone.
+
+You're not generating new demand.
+You're just capturing what you already have.
+
+One recovered job pays for the first month.
+
+Sometimes the first week.
+
+That's why I call it Step 3.
+
+Not because it's the least important.
+
+Because by the time you get here —
+
+You already know what these systems can do.
+
+And this one is the easiest yes.`,
+    cta:'Comment CALL — one setup fee, one monthly fee, up in less than a week.'
+  },
+  {
+    id:'w4.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 4',
+    title:'The Job That Got Booked While He Was on a Roof',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Real story. Concrete. Makes the outcome real for every reader.',
+    hook:'He missed a call Tuesday morning. Here\'s what happened next.',
+    body:`He missed a call Tuesday morning.
+
+He was on a roof.
+Couldn't pick up.
+
+Old system: that caller waits.
+Gets frustrated.
+Calls the next company on Google.
+
+New system:
+
+Missed call.
+45 seconds.
+Text goes out.
+
+"Hey, we just missed your call! What can we help you with?"
+
+They replied: "Looking for a quote on gutter cleaning."
+
+AI qualified them.
+Sent a booking link.
+They scheduled for Thursday.
+
+He finished the job on Tuesday.
+Climbed down.
+Checked his phone.
+
+New job already on the calendar.
+
+He didn't do a single thing.`,
+    cta:'Comment CALL — this is one of the fastest systems to set up. Let\'s talk.'
+  },
+  {
+    id:'w4.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 4',
+    title:'Missed Call Text Back — Week 4 Recap (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'OPPORTUNITY',
+    why:'Recap carousel. Saves well. Clear summary of the week.',
+    hook:'Missed call text back. The simplest system with the fastest payoff.',
+    body:`SLIDE 1 — Cover:
+Missed call text back.
+The simplest system. The fastest payoff.
+Week 4 recap. 👇
+
+SLIDE 2 — The Problem:
+8 missed calls/day.
+20% ready to book.
+$375K/year walking out the door.
+Silently. Without you noticing.
+
+SLIDE 3 — The Fix:
+Missed call → instant text in 45 sec.
+Text → conversation.
+Conversation → booked job.
+Setup fee + monthly. Live in a week.
+
+SLIDE 4 — Why It's Step 3:
+Leads are already warm.
+You just need to catch them.
+One recovered job covers the first month.
+Easiest ROI of all 3 systems.
+
+Comment CALL to get started.`,
+    cta:'Comment CALL. This is the fastest setup and fastest payback of the three.'
+  },
+  {
+    id:'w5.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 5',
+    title:'What Your Business Looks Like When All 3 Are Running',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'The big picture vision. Owners read this and want it immediately.',
+    hook:'Here\'s what your business looks like with all 3 systems live.',
+    body:`Here's what your business looks like with all 3 systems live.
+
+6am. Your phone buzzes.
+
+2 jobs booked overnight from the AI website.
+1 call from yesterday converted via text back.
+A spring campaign email just went out to 400 past customers.
+
+You haven't touched anything.
+
+You get to the job site at 7.
+You miss 3 calls.
+All 3 get texts within 45 seconds.
+2 book by noon.
+
+At 11pm a new lead fills out your website.
+Gets a response in 90 seconds.
+Books for next Tuesday.
+
+You're asleep.
+
+Monday morning recap:
+→ 6 new jobs booked
+→ 0 leads lost to slow response
+→ Email campaign generated 3 more from old customers
+
+You didn't chase a single one.
+
+That's what full automation looks like.`,
+    cta:'Comment ALL3 — I\'ll map out what this looks like for your specific business.'
+  },
+  {
+    id:'w5.2', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 5',
+    title:'3 Systems, 1 Year, Here\'s What Changed (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Transformation story in carousel form. Very high save rate.',
+    hook:'3 systems. 1 year. Here\'s exactly what changed for one client.',
+    body:`SLIDE 1 — Cover:
+3 systems. 1 year.
+Here's exactly what changed. 👇
+
+SLIDE 2 — Before:
+→ Chasing leads by hand
+→ Missing 8+ calls a day
+→ Email list untouched for 2 years
+→ Website responding in 4-6 hours
+→ $60K+ in annual revenue being lost
+
+SLIDE 3 — After Month 1:
+→ Email activation running: $18K from first campaign
+→ AI website live: 3 jobs booked overnight week 1
+→ Missed call text back: 0 warm leads lost
+
+SLIDE 4 — After Month 6:
+→ Second email campaign: $22K
+→ Website close rate up 40%
+→ 15+ hours per week freed from lead follow-up
+→ Owner took first real vacation in 3 years
+
+SLIDE 5 — After Year 1:
+→ Revenue up $190K year over year
+→ Business running without daily owner involvement
+→ All from systems that were already possible
+→ Just never set up
+
+Comment ALL3 to map this out for your business.`,
+    cta:'Comment ALL3 — let\'s map out your year-one picture.'
+  },
+  {
+    id:'w5.3', type:'written', format:'caption',
+    tag:'✍️ Written · Week 5',
+    title:'How Fast Can You See Results?',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Addresses the #1 impatience objection. Short and direct.',
+    hook:'How fast can you actually see results? Here\'s the honest timeline.',
+    body:`How fast can you actually see results? Here's the honest timeline.
+
+Email activation:
+First campaign out within 1 week.
+First jobs booked within 2 weeks.
+
+AI website:
+First leads responding within 24 hours of launch.
+First booking often same day.
+
+Missed call text back:
+Live in under a week.
+First recovered job often in the first 48 hours.
+
+All 3 together:
+Most owners see measurable ROI within 30 days.
+
+Not 6 months.
+Not "trust the process."
+
+30 days.
+
+Because we're not building demand.
+We're capturing what you already have.`,
+    cta:'Comment START — I\'ll tell you exactly which system to run first for your situation.'
+  },
+  {
+    id:'w5.4', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 5',
+    title:'Your Full To-Do List When You Start',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Removes the fear of complexity. Very reassuring for hesitant owners.',
+    hook:'Here\'s your complete to-do list when you start with us.',
+    body:`Here's your complete to-do list when you start with us.
+
+Step 1 (Email):
+✓ Export your customer list as a CSV.
+✓ Send it to us.
+✓ Approve the copy we write.
+That's it. We handle everything else.
+
+Step 2 (Website):
+✓ Send us your logo, photos, and services.
+✓ Review the site we build.
+✓ Approve it.
+That's it. We handle the rest.
+
+Step 3 (Missed Call):
+✓ Forward your missed calls to our number.
+✓ That's literally it.
+
+Total time for all 3:
+About 2 hours spread over a week.
+
+After that?
+
+You run your business.
+We run the systems.
+
+Most owners tell me the hardest part was deciding to start.
+
+Everything after that was easier than expected.`,
+    cta:'Comment START — let\'s get your to-do list down to 2 hours.'
+  },
+  {
+    id:'w5.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 5',
+    title:'The Compounding Effect',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Plants the long-term seed. Makes people want to start now not later.',
+    hook:'Month 1 is good. Month 6 is great. Month 12 changes your business.',
+    body:`Month 1 is good. Month 6 is great. Month 12 changes your business.
+
+Month 1: Systems launch. First recovered leads. First automated bookings. Email campaign goes out.
+
+Month 3: Patterns emerge. You know which messages convert best. Website is optimized. Call recovery is dialed in.
+
+Month 6: The systems are running without you thinking about them. Revenue is measurably different.
+
+Month 12: You look back at your numbers. You realize you can't go back to doing this manually.
+
+The best operators I work with all say the same thing:
+
+"I wish I had started earlier."
+
+You will too.`,
+    cta:'The best time to start was 6 months ago. Second best time is now. Comment START.'
+  },
+  {
+    id:'w5.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 5',
+    title:'The Cost of Waiting One More Month',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Direct cost-of-inaction math. No scare tactics, just numbers.',
+    hook:'This is not a scare tactic. It\'s just the math.',
+    body:`This is not a scare tactic. It's just the math.
+
+Every month you wait on email activation:
+→ 20% of your list gets colder.
+→ Seasonal campaigns get missed.
+→ $10K-$30K in recoverable revenue doesn't get recovered.
+
+Every month you wait on the AI website:
+→ Leads coming in now are converting at your current rate.
+→ That rate is probably 20-30%.
+→ It could be 50-60%.
+→ The gap is jobs you didn't book.
+
+Every month you wait on missed call text back:
+→ 8 calls per day.
+→ 20% ready to book.
+→ $1,350 per day walking out the door.
+→ $40,000+ per month.
+
+The systems don't cost you money.
+
+Waiting costs you money.
+
+The math doesn't change just because you're not looking at it.`,
+    cta:'Comment START — let\'s run your specific numbers so you know exactly what it\'s worth.'
+  },
+  {
+    id:'w5.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 5',
+    title:'All 3 Systems — Week 5 Recap (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'OPPORTUNITY',
+    why:'Full system recap. Drives saves and shares.',
+    hook:'All 3 systems running. Here\'s what changes.',
+    body:`SLIDE 1 — Cover:
+All 3 systems running.
+Here's what changes.
+Week 5 recap. 👇
+
+SLIDE 2 — The Systems:
+Step 1: Email activation → zero upfront → $15-30K per campaign
+Step 2: AI website → 2-min response → 5-touch follow-up
+Step 3: Missed call text → 45-sec text → $375K+ recovered per year
+
+SLIDE 3 — The Timeline:
+Week 1: First results from email.
+Week 2: Website live and booking.
+Week 3: Missed call system running.
+Month 12: You can't imagine going back.
+
+SLIDE 4 — The Ask:
+Start with Step 1.
+It costs you nothing.
+Step 1 funds Step 2.
+Step 3 is the easiest yes you'll make.
+
+Comment START. Let's map out your first 30 days.`,
+    cta:'Comment START — I\'ll map out your first 30 days across all 3 systems.'
+  },
+  {
+    id:'w6.1', type:'written', format:'caption',
+    tag:'✍️ Written · Week 6',
+    title:'What AI Automation Is NOT',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'Addresses fears directly. Low resistance, high trust.',
+    hook:'Let me tell you what AI automation is not.',
+    body:`Let me tell you what AI automation is not.
+
+It's not a robot replacing your team.
+It's not complicated software you have to learn.
+It's not "trust the algorithm."
+It's not cold and robotic.
+
+It's not replacing what makes your business yours.
+
+Here's what it actually is:
+
+A system that does the repetitive stuff.
+So you and your team can focus on the real work.
+
+Responding to leads faster.
+Following up automatically.
+Reaching out to past customers.
+
+The stuff that matters.
+Done consistently.
+Without you thinking about it.`,
+    cta:'What\'s the one thing you wish your business did more consistently?'
+  },
+  {
+    id:'w6.2', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 6',
+    title:'The 3 Things Every Service Company Should Automate First',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Authoritative list format. Very saveable.',
+    hook:'In this order. For these exact reasons.',
+    body:`In this order. For these exact reasons.
+
+1. Email list activation.
+
+Because it has zero upfront cost.
+Because it uses trust you already built.
+Because the revenue it generates pays for everything else.
+Start here.
+
+2. Lead response and booking.
+
+Because speed wins.
+Because 5-min response = 10x more likely to close.
+Because no one on your team is responding at 11pm.
+The website does.
+
+3. Missed call recovery.
+
+Because the leads are already warm.
+Because they already chose to call you.
+Because 45 seconds changes everything.
+
+The logic:
+
+Each one is easier to justify after the last.
+
+Step 1 costs nothing to try.
+Step 1 proves the concept.
+Step 2 becomes obvious.
+Step 3 becomes a no-brainer.
+
+Same order.
+Every time.
+For every service company.`,
+    cta:'Which of the 3 do you have running right now? Drop it in the comments.'
+  },
+  {
+    id:'w6.3', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 6',
+    title:'Why Your Competitors Are Already Doing This (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'LOSS',
+    why:'Competitive urgency without being sensational.',
+    hook:'The companies winning in your market have something you might not yet.',
+    body:`SLIDE 1 — Cover:
+The companies winning in your market have something you might not yet.
+Here's what it is. 👇
+
+SLIDE 2 — The Gap:
+Two companies. Same market. Same services. Same prices.
+Company A responds to leads in 4 hours.
+Company B responds in 90 seconds.
+Company B wins. Every time.
+
+SLIDE 3 — The Advantage:
+→ Faster response = higher close rate
+→ Automated follow-up = more booked jobs
+→ Email campaigns = revenue from nothing new
+→ Missed call recovery = zero warm leads lost
+
+This isn't theory. It's compounding over 12 months.
+
+SLIDE 4 — The Window:
+Early adopters in your market are doing this now.
+Most of your competitors still aren't.
+That window closes.
+
+Comment SPEED — let's talk about what's possible for your market.`,
+    cta:'Comment SPEED — let\'s talk about what early adoption looks like in your market.'
+  },
+  {
+    id:'w6.4', type:'written', format:'caption',
+    tag:'✍️ Written · Week 6',
+    title:'The Tools Running Under the Hood',
+    duration:'Short caption', emotion:'STATUS',
+    why:'Satisfies the \'what does it actually use\' curiosity. Builds credibility.',
+    hook:'People ask what tools we actually use. Here\'s the answer.',
+    body:`People ask what tools we actually use. Here's the answer.
+
+We're not building proprietary software.
+We're integrating the best tools that already exist.
+
+AI for writing and personalizing campaigns.
+CRM automation for follow-up sequences.
+Messaging platforms for missed call recovery.
+Booking systems for lead conversion.
+
+All connected.
+All talking to each other.
+All running without you touching them.
+
+Why does this matter?
+
+Because you're not betting on a startup.
+You're betting on the same tools that Fortune 500 companies use.
+
+Just set up for a $3M service business.
+
+Not a $300M one.`,
+    cta:'Any questions about the tech? Drop them below.'
+  },
+  {
+    id:'w6.5', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 6',
+    title:'What Happens When the AI Makes a Mistake',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Addresses the trust objection head on. Very reassuring.',
+    hook:'Fair question. What happens when the AI sends the wrong message?',
+    body:`Fair question. What happens when the AI sends the wrong message?
+
+Here's what we do.
+
+Every campaign gets human review before it goes out.
+
+You approve the emails before they send.
+We review the follow-up sequences.
+Nothing goes out that hasn't been looked at.
+
+After it's live?
+
+We monitor responses.
+If something's off — we fix it.
+Same day.
+
+The AI doesn't replace judgment.
+It handles volume.
+
+A human couldn't personally follow up with 500 past customers this week.
+The AI can.
+
+A human couldn't respond to leads at 2am.
+The AI can.
+
+But a human sets the voice.
+Approves the message.
+Makes the calls when it matters.
+
+That's the right split.
+
+We automate the repetitive.
+You own the relationship.`,
+    cta:'What\'s your biggest concern about AI automation? Drop it in the comments.'
+  },
+  {
+    id:'w6.6', type:'written', format:'caption',
+    tag:'✍️ Written · Week 6',
+    title:'How to Explain This to Your Team',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'Practical and reassuring. Helps owners get internal buy-in.',
+    hook:'Your team doesn\'t need to understand how it works. Here\'s how to frame it.',
+    body:`Your team doesn't need to understand how it works. Here's how to frame it.
+
+"We're adding a system that responds to leads faster and follows up automatically."
+
+That's it.
+
+For your office manager:
+"Fewer manual tasks. More confirmed appointments on the calendar."
+
+For your field crew:
+"More jobs. More hours. More consistent schedule."
+
+For you:
+"Less time chasing leads. More time running the business."
+
+Nobody needs to know what AI is.
+
+They just need to see what it does.
+
+And what it does is make everyone's job easier.`,
+    cta:'What\'s the biggest operational challenge in your business right now?'
+  },
+  {
+    id:'w6.7', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 6',
+    title:'Week 6 Recap — AI Automation, Simplified',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Recap format. Great standalone. Builds trust with skeptical owners.',
+    hook:'AI automation for service companies. The simple version that actually matters.',
+    body:`AI automation for service companies. The simple version that actually matters.
+
+What it is:
+Systems that do the repetitive stuff automatically.
+So you can focus on the real work.
+
+What it's not:
+Robots. Science experiments. "Trust the algorithm."
+
+The 3 things to automate first:
+1. Email list activation — reach past customers at scale
+2. Lead response and booking — respond in under 2 min
+3. Missed call recovery — never lose a warm lead
+
+What you need to set it up:
+→ Your customer list
+→ Your logo and service info
+→ Call forwarding turned on
+About 2 hours of your time.
+
+What you get back:
+→ Revenue from your dormant list
+→ Higher close rate on incoming leads
+→ Zero warm leads lost to missed calls
+
+The math always works.
+
+The only question is when you start.`,
+    cta:'Comment START — let\'s figure out the right first step for your business.'
+  },
+  {
+    id:'w7.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 7',
+    title:'Busy Isn\'t the Same as Growing',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Hits the deeper pain. Separates activity from growth.',
+    hook:'Most service business owners are incredibly busy. Very few are growing intentionally.',
+    body:`Most service business owners are incredibly busy. Very few are growing intentionally.
+
+There's a difference.
+
+Busy = reacting to what's in front of you.
+Growing = building systems that work whether you're there or not.
+
+Here's the test:
+
+If you took 2 weeks off right now —
+What would break?
+
+If the answer is "everything" —
+
+You have a job, not a business.
+
+The 3 systems we build are designed specifically for this problem.
+
+Email activation runs without you.
+The website books without you.
+Missed call recovery works without you.
+
+That's not passive income.
+That's just a business that doesn't require you to be physically present for every single thing.
+
+You still run the business.
+
+You just stop being the system.`,
+    cta:'What would break in your business if you took 2 weeks off? Drop it below.'
+  },
+  {
+    id:'w7.2', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 7',
+    title:'The Quote Follow-Up That Closes Ghosted Leads (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Specific use case carousel. Very practical.',
+    hook:'They didn\'t say no. They just went quiet. Here\'s how to get them back.',
+    body:`SLIDE 1 — Cover:
+They didn't say no.
+They just went quiet.
+Here's the automated system that brings them back. 👇
+
+SLIDE 2 — The Problem:
+You send a quote.
+They go silent.
+You follow up once.
+Still nothing.
+You move on.
+They hire someone else.
+
+SLIDE 3 — The Reality:
+60% of ghosted quotes close with the right follow-up sequence.
+They weren't saying no.
+They were busy.
+Distracted. Comparing.
+They needed a nudge.
+
+SLIDE 4 — The Sequence:
+Day 3: "Just checking in — any questions on that quote?"
+Day 7: "We have capacity in your area this week."
+Day 14: "Last follow-up before I close this out."
+All automated. All in your voice.
+
+SLIDE 5 — The Result:
+More closed quotes.
+From leads you already paid to generate.
+With zero additional effort.
+This is part of the AI website system.
+
+Comment QUOTE to see this in action.`,
+    cta:'Comment QUOTE — I\'ll show you the exact sequence we use.'
+  },
+  {
+    id:'w7.3', type:'written', format:'caption',
+    tag:'✍️ Written · Week 7',
+    title:'5-Star Reviews on Autopilot',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Practical, high-value. Every service company wants more reviews.',
+    hook:'Timing is everything when asking for a review.',
+    body:`Timing is everything when asking for a review.
+
+Most companies ask at the wrong time.
+At invoice. When money just left the customer's hands.
+
+Right time: 2-3 days after job completion.
+When the work is fresh.
+When they're still happy about it.
+Before life moves on.
+
+The automated sequence:
+
+Day 2 after completion:
+"Hey [Name], hope you're happy with the work. Would you mind leaving us a quick Google review? It means a lot to small businesses like ours."
+
+That's it.
+
+Automated. Personal. Well-timed.
+
+Most owners who add this double their review count in 90 days.
+
+Reviews are free revenue.
+
+Automate the ask.`,
+    cta:'Comment REVIEWS — I\'ll show you how this fits into the system.'
+  },
+  {
+    id:'w7.4', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 7',
+    title:'How to Turn One Job Into Three From the Same Customer',
+    duration:'LinkedIn post', emotion:'OPPORTUNITY',
+    why:'Retention math is eye-opening. Owners love this angle.',
+    hook:'One customer. Three jobs. Here\'s how it actually happens.',
+    body:`One customer. Three jobs. Here's how it actually happens.
+
+Job 1: They hire you.
+The work is great.
+They're happy.
+
+Here's what most companies do:
+Nothing.
+They wait for the customer to come back.
+Some do. Most don't.
+
+Here's what a system does:
+
+Day 2 post-job: Automated review request.
+Day 14: "How's everything looking? Any follow-up work needed?"
+Month 3: Seasonal campaign — "Spring prep starting. Want to get back on the calendar?"
+Month 9: "Getting close to the service anniversary. Want to schedule this year?"
+
+Result:
+
+That one job becomes 2 jobs this year.
+Customer refers someone.
+That's job 3.
+
+Without you chasing any of it.
+
+The customers are already there.
+The system just keeps the relationship warm.`,
+    cta:'How much repeat business do you currently generate vs. what you could? Comment below.'
+  },
+  {
+    id:'w7.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 7',
+    title:'The Spring Retention Campaign',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Seasonal and specific. Owners connect with this immediately.',
+    hook:'One campaign. Every spring. 15 jobs in a week.',
+    body:`One campaign. Every spring. 15 jobs in a week.
+
+Same campaign.
+Same list.
+Every year.
+
+Here's why it works:
+
+Your past customers already trust you.
+They just need a reason to remember you.
+
+Spring is the reason.
+
+"Hey, we worked on your property last year. Spring is coming. Want to get back on the schedule before it fills up?"
+
+3 emails over 2 weeks.
+Personalized.
+Timed perfectly.
+
+Year 1: 15 jobs.
+Year 2: More. Because you've refined it.
+Year 3: It runs automatically.
+
+This is the email activation system.
+Running on autopilot.`,
+    cta:'Comment SPRING — I\'ll show you what a spring campaign looks like for your list.'
+  },
+  {
+    id:'w7.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 7',
+    title:'Why the Best Customers Come Back Without Being Chased',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Aspirational framing. Makes the system feel effortless.',
+    hook:'The best service companies don\'t chase repeat business. They set up systems that earn it.',
+    body:`The best service companies don't chase repeat business. They set up systems that earn it.
+
+Here's the difference:
+
+Chasing: "Hey, just wanted to follow up and see if you need anything."
+(Feels desperate. Gets ignored. Damages the relationship over time.)
+
+Earning: A well-timed campaign that arrives when the need is real.
+(Feels like good service. Generates revenue. Strengthens the relationship.)
+
+The timing matters more than the message.
+
+Spring campaign 6 weeks before the season: perfect.
+Review request 2 days post-job: perfect.
+Anniversary check-in 11 months after first job: perfect.
+
+The AI doesn't guess the timing.
+It's built into the sequence.
+
+Every customer gets the right message.
+At the right time.
+Without you thinking about it.
+
+That's why the best customers come back.
+
+Not because you chased them.
+Because you earned it.`,
+    cta:'What\'s the one message you should be sending customers right now but aren\'t? Drop it below.'
+  },
+  {
+    id:'w7.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 7',
+    title:'Keeping Customers for Life — Week 7 Recap (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'OPPORTUNITY',
+    why:'Retention recap. Gets saved. Solid standalone post.',
+    hook:'Acquisition is hard. Retention is easy. Automate the easy part.',
+    body:`SLIDE 1 — Cover:
+Acquisition is hard.
+Retention is easy.
+Automate the easy part.
+Week 7 recap. 👇
+
+SLIDE 2 — The Systems:
+→ Post-job review request (day 2)
+→ Quote follow-up sequence (days 3, 7, 14)
+→ Seasonal campaigns (spring, fall, annual)
+→ Referral ask (day 30 post-job)
+
+SLIDE 3 — The Math:
+Avg first job: $800
+Avg lifetime value with retention system: $3,200
+That's 4x from the same customer.
+Already in your database.
+
+SLIDE 4 — The Effort:
+Set it up once.
+It runs every time.
+For every customer.
+Forever.
+
+Comment RETENTION — let's build this into your system.`,
+    cta:'Comment RETENTION — let\'s make sure no customer falls through the cracks.'
+  },
+  {
+    id:'w8.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 8',
+    title:'The 3 Numbers Every Service Owner Should Know',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Positions you as an expert. Makes the owner feel behind if they don\'t know these.',
+    hook:'If you don\'t know these 3 numbers, you can\'t measure whether AI automation is working.',
+    body:`If you don't know these 3 numbers, you can't measure whether AI automation is working.
+
+1. Lead response time.
+
+How fast do you respond to a new web lead?
+Benchmark: under 5 minutes.
+Industry average: 4-6 hours.
+Most service companies: don't track this at all.
+
+2. Quote-to-close rate.
+
+Of every 10 quotes you send — how many become jobs?
+Benchmark: 35-45%.
+With automated follow-up: 50-60%.
+
+3. Customer reactivation rate.
+
+Of every 100 past customers — how many booked again in the last 12 months?
+Benchmark: 20-30%.
+With active email campaigns: 35-50%.
+
+If your numbers are below benchmark —
+
+You know exactly where to start.
+
+If you don't know your numbers —
+
+That's where to start.`,
+    cta:'What\'s your current lead response time? Be honest. Drop it below.'
+  },
+  {
+    id:'w8.2', type:'written', format:'caption',
+    tag:'✍️ Written · Week 8',
+    title:'The 3 Website Metrics That Actually Matter',
+    duration:'Short caption', emotion:'STATUS',
+    why:'Cuts through vanity metrics. Very saveable.',
+    hook:'Forget traffic. Forget bounce rate. Here\'s what actually matters.',
+    body:`Forget traffic. Forget bounce rate. Here's what actually matters.
+
+1. Lead response time.
+How fast do you respond after someone submits a form?
+If it's over 5 minutes — you're losing jobs.
+
+2. Lead-to-booking rate.
+Of every 10 web leads — how many actually become confirmed appointments?
+If it's under 30% — your follow-up is broken.
+
+3. Cost per booked job.
+Total website cost divided by jobs booked through it.
+If you don't know this number — you can't make good decisions.
+
+Traffic is vanity.
+
+Booked jobs are the point.`,
+    cta:'Do you know your lead-to-booking rate? Drop your best guess below.'
+  },
+  {
+    id:'w8.3', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 8',
+    title:'How to Know if Missed Call Text Back Is Paying Off',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Specific measurement framework. Builds confidence in the system.',
+    hook:'One number tells you everything about whether missed call text back is working.',
+    body:`One number tells you everything about whether missed call text back is working.
+
+Recovery rate.
+
+How many missed calls turned into booked jobs?
+
+Here's how to calculate it:
+
+Missed calls in a month: 240
+Texts sent: 240 (should be 100%)
+Replies: 72 (benchmark: 30%)
+Jobs booked from replies: 18 (benchmark: 25% of replies)
+Revenue: 18 × $900 = $16,200
+
+Cost of system: monthly fee.
+
+ROI: obvious.
+
+Most owners hit positive ROI in week 1.
+
+Not because the system is magic.
+
+Because the math was already there.
+You were just missing the calls.`,
+    cta:'How many calls do you miss in a typical day? Drop your number below.'
+  },
+  {
+    id:'w8.4', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 8',
+    title:'The ROI Calculation Every Service Owner Should Run (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Practical math carousel. Owners save and share this one.',
+    hook:'Revenue generated divided by what you paid. Here\'s how to run the math.',
+    body:`SLIDE 1 — Cover:
+The ROI calculation every service company owner should run.
+Step by step. 👇
+
+SLIDE 2 — Email Activation:
+Revenue from campaigns ÷ our percentage cut = your net gain
+Example: $20,000 campaign × 80% = $16,000 in your pocket
+We made $4,000. You made $16,000.
+Zero upfront.
+
+SLIDE 3 — AI Website:
+Jobs booked through site per month × avg job value = monthly revenue
+Minus monthly fee = net monthly gain
+Most owners see 300-500% ROI monthly.
+
+SLIDE 4 — Missed Call Text Back:
+Missed calls per month × 30% reply × 25% book × avg job value = recovered revenue
+Example: 240 × 0.30 × 0.25 × $900 = $16,200/month recovered
+Monthly fee vs $16,200 = obvious.
+
+SLIDE 5 — All 3 Together:
+Email: $15K-30K per campaign
+Website: 300-500% monthly ROI
+Missed call: $10K-20K/month recovered
+Total: a different business.
+
+Run your numbers. Comment MATH if you want help.`,
+    cta:'Comment MATH — I\'ll run the specific numbers for your business.'
+  },
+  {
+    id:'w8.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 8',
+    title:'Performance Pricing: What You Pay Long-Term',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'Addresses the \'what\'s the catch\' question directly.',
+    hook:'Zero upfront doesn\'t mean free forever. Here\'s exactly how it works.',
+    body:`Zero upfront doesn't mean free forever. Here's exactly how it works.
+
+Step 1 (Email activation):
+Performance-based. Forever.
+We generate revenue. You pay us a cut.
+You don't generate? You don't pay.
+This model never changes.
+
+Step 2 (AI Website):
+One setup fee.
+One monthly fee.
+Flat. Predictable. No surprises.
+
+Step 3 (Missed Call Text Back):
+One setup fee.
+One monthly fee.
+Same structure.
+
+Why this matters:
+
+No retainer traps.
+No "pay us whether it works or not."
+No surprise invoices.
+
+You always know exactly what you're paying.
+And exactly what you're getting.`,
+    cta:'Any questions about how pricing works? Drop them below.'
+  },
+  {
+    id:'w8.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 8',
+    title:'When to Add More vs. Stay Simple',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Shows strategic thinking. Prevents overwhelm.',
+    hook:'Not every business needs everything at once. Here\'s how to know when to expand.',
+    body:`Not every business needs everything at once. Here's how to know when to expand.
+
+Start with Step 1 if:
+→ You have a list of 200+ past customers.
+→ You haven't contacted them in the last 60 days.
+→ You want zero-risk results first.
+
+Add Step 2 when:
+→ Step 1 has generated at least one campaign's worth of revenue.
+→ You're getting 5+ web leads per week.
+→ You know your current site is losing you jobs.
+
+Add Step 3 when:
+→ You're missing more than 3 calls per day.
+→ You have Steps 1 and 2 running smoothly.
+→ You want to close the last major leak.
+
+There's no rule that says you have to do all 3 immediately.
+
+The rule is: do them in order.
+
+Each one makes the next one easier to justify.
+
+And easier to afford.`,
+    cta:'Where are you in the 3 steps? Drop your current situation below.'
+  },
+  {
+    id:'w8.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 8',
+    title:'Measuring What\'s Working — Week 8 Recap (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'STATUS',
+    why:'Metrics recap. Very saveable for business-minded owners.',
+    hook:'The numbers, the benchmarks, and what good looks like.',
+    body:`SLIDE 1 — Cover:
+The numbers. The benchmarks.
+What good actually looks like.
+Week 8 recap. 👇
+
+SLIDE 2 — The 3 Numbers:
+Lead response time: under 5 min (most co's: 4-6 hrs)
+Quote-to-close rate: 35-45% (with follow-up: 50-60%)
+Customer reactivation: 20-30% (with campaigns: 35-50%)
+
+SLIDE 3 — System ROI:
+Email: $0 upfront → $15-30K per campaign
+Website: setup fee → 300-500% monthly ROI
+Missed call: setup fee → $10-20K/month recovered
+
+SLIDE 4 — The Honest Question:
+Do you know your current numbers?
+If not — that's where to start.
+Because you can't improve what you can't measure.
+And you can't argue with math.
+
+Comment MATH — let's run your numbers.`,
+    cta:'Comment MATH — I\'ll help you run the numbers for your specific situation.'
+  },
+  {
+    id:'w9.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 9',
+    title:'The Owner Who Got 15 Hours Back in 90 Days',
+    duration:'LinkedIn post', emotion:'RELIEF',
+    why:'Specific, measurable result. Makes the outcome real.',
+    hook:'Three systems. 90 days. Here\'s exactly what he stopped doing manually.',
+    body:`Three systems. 90 days. Here's exactly what he stopped doing manually.
+
+Before:
+→ Manually following up with every web lead (2-3 hrs/day)
+→ Calling back every missed call between jobs (1 hr/day)
+→ Writing and sending email campaigns himself (4-5 hrs/month)
+→ Chasing down past customers for repeat work
+
+After:
+
+Web leads: automated response in 90 seconds.
+Missed calls: text back in 45 seconds.
+Email campaigns: written by AI, approved in 20 minutes.
+Past customers: automated seasonal campaigns.
+
+Time reclaimed: 15+ hours per week.
+
+He used that time to:
+→ Take on 2 more job sites
+→ Spend Friday afternoons with his family
+→ Actually plan the business instead of running in circles
+
+The systems didn't replace his work.
+
+They replaced the work that was wasting his time.`,
+    cta:'What\'s the one task you\'d eliminate from your week if you could? Drop it below.'
+  },
+  {
+    id:'w9.2', type:'written', format:'caption',
+    tag:'✍️ Written · Week 9',
+    title:'What It Feels Like When the Business Runs Without You',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'Emotional and aspirational. Very shareable.',
+    hook:'He texted me at 7am on a Saturday.',
+    body:`He texted me at 7am on a Saturday.
+
+"3 jobs booked overnight. I didn't touch anything."
+
+Then:
+
+"This is the first Saturday in 5 years I haven't checked email before breakfast."
+
+That's the goal.
+
+Not passive income.
+Not "set it and forget it."
+
+Just a business that doesn't need you to be physically present for every single decision.
+
+You still run it.
+You just stop being the system.
+
+That's the difference.`,
+    cta:'What would you do with your first free Saturday? Drop it below.'
+  },
+  {
+    id:'w9.3', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 9',
+    title:'The Moment It Clicked',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Story format. Emotionally resonant. Easy to read.',
+    hook:'Every owner has one moment where it stops being a test and becomes real.',
+    body:`Every owner has one moment where it stops being a test and becomes real.
+
+For most of them, it's a small thing.
+
+One owner was at his daughter's soccer game on a Saturday.
+Phone off.
+Watching the game.
+
+Old him would have been checking messages between plays.
+Following up on quotes.
+Calling back missed calls.
+
+New him sat through the whole game.
+
+Checked his phone after.
+
+2 jobs booked.
+1 email reply turned into a quote.
+0 missed leads.
+
+He said: "I didn't do anything. The systems did everything."
+
+That's the moment.
+
+Not some huge revenue number.
+
+Just a soccer game with his daughter.
+
+Without the business following him there.`,
+    cta:'What\'s the thing your business keeps you from doing? Drop it below.'
+  },
+  {
+    id:'w9.4', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 9',
+    title:'What to Build After the 3 Steps Are Running (Carousel)',
+    duration:'Carousel · 5 slides', emotion:'OPPORTUNITY',
+    why:'Forward-looking. Keeps ambitious owners engaged.',
+    hook:'All 3 systems running. Here\'s what the best operators build next.',
+    body:`SLIDE 1 — Cover:
+All 3 systems live.
+Here's what the best operators build next. 👇
+
+SLIDE 2 — Phase 2 Systems:
+→ Automated job costing and margin tracking
+→ Referral programs on autopilot
+→ Crew scheduling optimization
+→ Vendor follow-up automation
+
+SLIDE 3 — The Hiring System:
+→ Job post automation
+→ Applicant screening sequences
+→ Onboarding checklists
+→ Training reminders
+All automated. All consistent.
+
+SLIDE 4 — The Financial Layer:
+→ Weekly revenue reports (automated)
+→ Quote conversion tracking
+→ Customer lifetime value dashboards
+→ Cash flow projections
+
+SLIDE 5 — The Result:
+A business that runs with you — not because of you.
+You make the big decisions.
+The systems handle the rest.
+That's what we help you build.
+
+Comment NEXT — let's talk about Phase 2 for your business.`,
+    cta:'Comment NEXT — tell me where you are in the process and we\'ll map out what\'s next.'
+  },
+  {
+    id:'w9.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 9',
+    title:'Same Revenue. Double the Valuation.',
+    duration:'Short caption', emotion:'STATUS',
+    why:'Speaks to owners thinking about exit or business value.',
+    hook:'Two businesses. Same revenue. One is worth twice as much.',
+    body:`Two businesses. Same revenue. One is worth twice as much.
+
+Business A:
+→ Owner is the system
+→ Revenue stops if he stops
+→ Processes live in his head
+→ No automation
+
+Business B:
+→ Revenue runs without the owner
+→ Documented systems
+→ Automated follow-up and lead capture
+→ Predictable, recurring revenue
+
+Same top line.
+
+Business B sells for 2-4x more.
+
+Because a buyer is buying a system.
+Not a job.
+
+The automation we build isn't just about efficiency.
+
+It's about what your business is worth.`,
+    cta:'Are you building a business or a job? Think about it.'
+  },
+  {
+    id:'w9.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 9',
+    title:'Why I Focus Only on Service Companies',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Personal and credible. Builds deep trust.',
+    hook:'I ran a landscaping company for 3 years. Here\'s what that means for you.',
+    body:`I ran a landscaping company for 3 years. Here's what that means for you.
+
+I know what it's like to be on a job site at 7am and get a call you can't answer.
+
+I know what it's like to come home Friday and spend 2 hours sending follow-up emails that should have gone out Wednesday.
+
+I know what it feels like to check your phone at your kid's soccer game because you're waiting on a quote response.
+
+I built Service Ranch because I know what these businesses actually need.
+
+Not a generic marketing agency that also works with restaurants and law firms.
+
+A system built specifically for service companies.
+
+Email activation. AI websites. Missed call recovery.
+
+These aren't random products.
+
+They're the exact 3 things I wish I'd had when I was running crews.
+
+That's why this is all I do.
+
+And why I'll always understand your business better than someone who doesn't.`,
+    cta:'What\'s the one part of your business you wish ran automatically? Drop it below.'
+  },
+  {
+    id:'w9.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 9',
+    title:'The Business on Autopilot — Week 9 Recap (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'RELIEF',
+    why:'Vision recap. Very shareable. Great for owners who are almost convinced.',
+    hook:'What life looks like when all 3 systems are running.',
+    body:`SLIDE 1 — Cover:
+What life looks like when all 3 systems are running.
+Week 9 recap. 👇
+
+SLIDE 2 — What Changes:
+→ Leads respond automatically
+→ Past customers reach back out on their own
+→ No warm lead ever goes cold
+→ You stop checking your phone on Saturdays
+
+SLIDE 3 — What Stays the Same:
+You still run the business.
+You still make the big calls.
+You still build the relationships.
+The systems just handle the rest.
+
+SLIDE 4 — What It Takes:
+2 hours to set up.
+2 weeks to see results.
+1 year to transform the business.
+Start with the step that costs you nothing.
+
+Comment START — let's build your version of this.`,
+    cta:'Comment START — where in the process are you right now?'
+  },
+  {
+    id:'w10.1', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 10',
+    title:'Where AI Automation for Service Companies Is Going',
+    duration:'LinkedIn post', emotion:'OPPORTUNITY',
+    why:'Forward-thinking. Makes the reader feel like they\'re getting early information.',
+    hook:'The next 2 years. What\'s coming. Why now is the right time to start.',
+    body:`The next 2 years. What's coming. Why now is the right time to start.
+
+Right now: AI automation is a competitive advantage.
+In 2 years: It's the minimum standard.
+
+The companies that adopt early get the biggest benefit.
+Faster systems. Better data. Head start on competitors.
+
+What's coming:
+
+→ AI that can handle full inbound sales conversations (not just follow-ups)
+→ Predictive scheduling — knowing when customers need service before they call
+→ Dynamic pricing based on demand and crew availability
+→ Full back-office automation (invoicing, payroll, vendor management)
+
+You don't need any of that yet.
+
+You need steps 1, 2, and 3.
+
+Because by the time the advanced stuff is ready —
+
+The companies already running the basics will be miles ahead.
+
+The window for early adoption is now.
+
+Not this year.
+
+Now.`,
+    cta:'What automation capability would change your business the most? Drop it below.'
+  },
+  {
+    id:'w10.2', type:'written', format:'caption',
+    tag:'✍️ Written · Week 10',
+    title:'The Companies That Will Win This Market',
+    duration:'Short caption', emotion:'OPPORTUNITY',
+    why:'Competitive urgency without being preachy.',
+    hook:'The companies that win in any service market over the next 5 years will have one thing in common.',
+    body:`The companies that win in any service market over the next 5 years will have one thing in common.
+
+They respond faster.
+They follow up longer.
+They lose fewer warm leads.
+
+Not because they hired more people.
+
+Because they automated the parts that should have always been automated.
+
+You don't win on price.
+You don't win on being the nicest guy.
+
+You win on consistency.
+
+Every lead responded to in under 2 minutes.
+Every past customer reached out to every season.
+Every missed call converted.
+
+That's the standard.
+
+Start building toward it now.`,
+    cta:'Comment START — let\'s talk about what consistency looks like for your business.'
+  },
+  {
+    id:'w10.3', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 10',
+    title:'What Happens to Owners Who Wait',
+    duration:'LinkedIn post', emotion:'LOSS',
+    why:'Honest and direct. Not fear-mongering, just math.',
+    hook:'I\'m not going to tell you scary stories. Just math.',
+    body:`I'm not going to tell you scary stories. Just math.
+
+Owner A starts today.
+→ Month 1: Email campaign generates $18K.
+→ Month 2: AI website books 12 jobs overnight.
+→ Month 3: Missed call system recovers 20 leads.
+→ Month 12: Revenue is $150K+ higher than last year.
+
+Owner B waits 6 months.
+→ Month 7 start.
+→ Same results. But 6 months later.
+→ $75K in revenue that already happened for Owner A.
+→ Never recovered.
+
+Owner C never starts.
+→ Same results as last year.
+→ Except competitors are now responding faster.
+→ And closing more.
+→ And the gap grows every month.
+
+The math doesn't care when you start.
+
+But you will.`,
+    cta:'Which owner are you going to be? Comment your answer.'
+  },
+  {
+    id:'w10.4', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 10',
+    title:'The Full 10-Week Recap (Carousel)',
+    duration:'Carousel · 6 slides', emotion:'OPPORTUNITY',
+    why:'Series finale recap. Maximum save and share potential.',
+    hook:'10 weeks. 3 steps. Here\'s everything you need to know.',
+    body:`SLIDE 1 — Cover:
+10 weeks. 3 steps.
+Everything you need to know.
+Start with the one that costs you nothing. 👇
+
+SLIDE 2 — Step 1: Email Activation:
+→ Past customers. Already trust you.
+→ Performance-based pricing. Zero upfront.
+→ $15-30K per campaign.
+→ Start here. Always.
+
+SLIDE 3 — Step 2: AI Website:
+→ Responds in under 2 minutes.
+→ Books automatically.
+→ 5-touch follow-up.
+→ Setup fee + monthly.
+
+SLIDE 4 — Step 3: Missed Call Text Back:
+→ 45-second text after every missed call.
+→ Recovers warm leads you're losing now.
+→ Fastest ROI of all 3.
+→ Setup fee + monthly.
+
+SLIDE 5 — The Logic:
+Step 1: zero risk.
+Step 1 funds Step 2.
+Steps 1+2 make Step 3 obvious.
+Each step compounds.
+
+SLIDE 6 — The Ask:
+If you own a service company doing $1M-$10M:
+Comment EMAIL. Start with the zero-risk step.
+Let your list pay for the rest.
+
+Save this series. Share it with a service business owner.`,
+    cta:'Comment EMAIL to start. This is the last post in the series — and the best time to begin.'
+  },
+  {
+    id:'w10.5', type:'written', format:'caption',
+    tag:'✍️ Written · Week 10',
+    title:'The Most Common Question I Get',
+    duration:'Short caption', emotion:'RELIEF',
+    why:'FAQ format. Very low resistance to engage with.',
+    hook:'Most common question I get: Do I need to be tech-savvy?',
+    body:`Most common question I get: Do I need to be tech-savvy?
+
+No.
+
+My clients include people who:
+→ Still print their schedules
+→ Run their CRM on a whiteboard
+→ Don't know what API means
+→ Told me on our first call "I'm the furthest thing from tech"
+
+Here's what they did:
+
+Sent us a spreadsheet.
+Approved an email.
+Turned on call forwarding.
+
+That's the full technical lift.
+
+Everything else is on us.
+
+You don't need to understand the engine.
+
+You just need to decide you want the car to move.`,
+    cta:'Comment START — the setup is simpler than you think.'
+  },
+  {
+    id:'w10.6', type:'written', format:'linkedin',
+    tag:'✍️ Written · Week 10',
+    title:'Why I Built Service Ranch',
+    duration:'LinkedIn post', emotion:'STATUS',
+    why:'Personal brand post. Builds the deepest trust. Drives DMs.',
+    hook:'I spent 3 years running a landscaping company. Here\'s what I learned.',
+    body:`I spent 3 years running a landscaping company. Here's what I learned.
+
+I missed calls I shouldn't have missed.
+I lost leads I should have followed up on.
+I sent emails to past customers once a year — if that.
+
+Not because I didn't care.
+
+Because I was busy running the business.
+And there were only so many hours.
+
+When I moved into software — I saw what was possible.
+
+AI that could write emails better than I could.
+Systems that responded to leads while I was on a job site.
+Automation that followed up 5 times without me writing a word.
+
+All of it existed.
+
+None of it was built for the service business owner I used to be.
+
+That's why I built Service Ranch.
+
+Not a generic agency.
+
+A system designed by someone who ran crews, missed calls, and left money on the table.
+
+Built specifically so you don't have to.`,
+    cta:'If you run a service company and you\'re tired of leaving money on the table — comment START.'
+  },
+  {
+    id:'w10.7', type:'written', format:'carousel',
+    tag:'✍️ Written · Week 10',
+    title:'What\'s Coming in Season 2 (Carousel)',
+    duration:'Carousel · 4 slides', emotion:'OPPORTUNITY',
+    why:'Keeps followers engaged. Sets up the next series.',
+    hook:'Season 1 is done. Here\'s what Season 2 covers.',
+    body:`SLIDE 1 — Cover:
+Season 1 is done.
+Here's what Season 2 covers.
+Follow so you don't miss it. 👇
+
+SLIDE 2 — Season 2 Topics:
+→ Advanced AI sales conversations
+→ Full crew scheduling automation
+→ Back-office AI (invoicing, payroll, vendor)
+→ Building a business you can sell
+
+SLIDE 3 — What You Need First:
+Get the basics running.
+Steps 1, 2, and 3.
+Season 2 is for companies that already have the foundation.
+Don't skip ahead.
+
+SLIDE 4 — The Follow:
+Hit follow if you want Season 2.
+Comment START if you want to begin Season 1.
+The best time to start was last month.
+Second best time is right now.
+
+See you in Season 2.`,
+    cta:'Follow for Season 2. Comment START if you\'re ready to begin.'
+  },
+];
+
+
+// ══════════════════════════════════════════════════════════════
+// SCHEDULE DATA
+// ══════════════════════════════════════════════════════════════
+const SCHEDULE_DAYS = Array.from({length: 16}, (_, dayIdx) => {
+  const posts = [];
+  const courseScripts = SCRIPTS.filter(s => s.type === 'course');
+  const convoScripts  = SCRIPTS.filter(s => s.type === 'convo');
+  const writtenPosts  = WRITTEN_POSTS;
+  const times = ["7:00 AM","8:30 AM","10:00 AM","11:30 AM","1:00 PM","2:30 PM","4:00 PM","5:30 PM","7:00 PM","8:30 PM"];
+
+  const videoCourseBase = dayIdx * 3;
+  const videoOfferIdx   = (dayIdx * 1) % OFFER_SCRIPTS.length;
+  const videoConvoIdx   = (dayIdx * 1) % convoScripts.length;
+  const writtenBase     = dayIdx * 5;
+
+  const slotConfig = [
+    { slot:0, kind:'course',  idx: (videoCourseBase + 0) % courseScripts.length },
+    { slot:2, kind:'course',  idx: (videoCourseBase + 1) % courseScripts.length },
+    { slot:4, kind:'course',  idx: (videoCourseBase + 2) % courseScripts.length },
+    { slot:6, kind:'offer',   idx: videoOfferIdx },
+    { slot:8, kind:'convo',   idx: videoConvoIdx },
+    { slot:1, kind:'written', idx: (writtenBase + 0) % writtenPosts.length },
+    { slot:3, kind:'written', idx: (writtenBase + 1) % writtenPosts.length },
+    { slot:5, kind:'written', idx: (writtenBase + 2) % writtenPosts.length },
+    { slot:7, kind:'written', idx: (writtenBase + 3) % writtenPosts.length },
+    { slot:9, kind:'written', idx: (writtenBase + 4) % writtenPosts.length },
+  ];
+
+  slotConfig.forEach(({slot, kind, idx}) => {
+    let s, type, title, tag, scriptId;
+    if (kind === 'course') {
+      s = courseScripts[idx] || courseScripts[0];
+      type = 'course'; title = s.title; tag = s.tag; scriptId = s.id;
+    } else if (kind === 'offer') {
+      s = OFFER_SCRIPTS[idx] || OFFER_SCRIPTS[0];
+      type = 'offer'; title = s.title; tag = s.angle; scriptId = s.id;
+    } else if (kind === 'convo') {
+      s = convoScripts[idx] || convoScripts[0];
+      type = 'convo'; title = s.title; tag = s.tag; scriptId = s.id;
+    } else {
+      s = writtenPosts[idx] || writtenPosts[0];
+      type = 'written'; title = s.title; tag = s.tag; scriptId = s.id;
+    }
+    posts.push({ time: times[slot], type, title, tag, scriptId });
+  });
+
+  posts.sort((a, b) => times.indexOf(a.time) - times.indexOf(b.time));
+  return { day: dayIdx + 1, posts };
+});
+
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let filmed = new Set(JSON.parse(localStorage.getItem('sr_filmed') || '[]'));
+let activeScriptId = null;
+let currentFilter = 'all';
+
+function saveFilmed() {
+  try { localStorage.setItem('sr_filmed', JSON.stringify([...filmed])); } catch(e){}
+}
+
+// ══════════════════════════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════════════════════════
+function showTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+// FILM DAY
+// ══════════════════════════════════════════════════════════════
+function filterFilm(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderScriptList();
+}
+
+function renderScriptList() {
+  const all = allScripts();
+  const list = document.getElementById('script-list');
+  list.innerHTML = '';
+
+  const filtered = all.filter(s => {
+    if(currentFilter === 'all') return true;
+    if(currentFilter === 'unfilmed') return !filmed.has(s.id);
+    return s.type === currentFilter;
+  });
+
+  filtered.forEach((s, idx) => {
+    const el = document.createElement('div');
+    el.className = 'script-item' + (filmed.has(s.id) ? ' filmed' : '') + (s.id === activeScriptId ? ' active' : '');
+    el.dataset.id = s.id;
+    el.innerHTML = `
+      <div class="check-circle" onclick="toggleFilmed('${s.id}', event)">${filmed.has(s.id) ? '✓' : ''}</div>
+      <div class="script-item-body" onclick="openScript('${s.id}')">
+        <div class="script-item-tag tag-${s.type}">${s.tag}</div>
+        <div class="script-item-title">${s.title}</div>
+        <div class="script-item-hook">${s.hook}</div>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+
+  updateStats();
+}
+
+function toggleFilmed(id, e) {
+  e.stopPropagation();
+  if(filmed.has(id)) filmed.delete(id); else filmed.add(id);
+  saveFilmed();
+  renderScriptList();
+  if(activeScriptId === id) openScript(id);
+}
+
+function openScript(id) {
+  activeScriptId = id;
+  const all = allScripts();
+  const s = all.find(x => x.id === id);
+  if (!s) return;
+
+  document.querySelectorAll('.script-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.script-item[data-id="${id}"]`)?.classList.add('active');
+
+  const emotionColors = { LOSS:'badge-red', RELIEF:'badge-blue', STATUS:'badge-purple', OPPORTUNITY:'badge-green' };
+  const ec = emotionColors[s.emotion] || 'badge-green';
+  const isDone = filmed.has(id);
+  const all2 = allScripts().filter(x => currentFilter === 'all' || x.type === currentFilter || (currentFilter === 'unfilmed' && !filmed.has(x.id)));
+  const idx = all2.findIndex(x => x.id === id);
+
+  const isWritten = s.type === 'written';
+  const linesHtml = (s.lines || []).map(l => {
+    const cls = l.s === 'pause' ? 'pause' : l.s === 'emphasis' ? 'emphasis' : 'normal';
+    return `<div class="script-line ${cls}">${l.t}</div>`;
+  }).join('');
+
+  const formatBadge = isWritten && s.format
+    ? `<span class="meta-badge" style="background:#F3E8FF;color:#6D28D9;border-color:#DDD6FE">${s.format==='carousel'?'🎠 Carousel':s.format==='caption'?'📝 Caption':'💼 LinkedIn'}</span>`
+    : '';
+
+  const actionLabel     = isWritten ? '📋 Mark as Written' : 'Mark Filmed';
+  const actionDoneLabel = isWritten ? '✓ Written' : '✓ Filmed';
+  const nextLabel       = isWritten ? 'Written — Next →' : 'Filmed — Next →';
+  const sectionLabel    = isWritten ? 'Post Copy' : 'Full Script';
+  const hookLabel       = isWritten ? 'Opening Hook' : 'Hook — First Line on Camera';
+  const hookNote        = isWritten ? 'Lead with this. Stops the scroll.' : "Say this before anything else. It's the reason they keep watching.";
+  const whyLabel        = isWritten ? 'Why This Post' : 'Why This Video';
+
+  // Build body content — inject directly so no post-render querySelector needed
+  const bodyContentHtml = isWritten
+    ? `<div class="script-body-card" style="white-space:pre-line;line-height:1.9;font-size:13.5px;">${escHtml(s.body)}</div>`
+    : `<div class="script-body-card">${linesHtml}</div>`;
+
+  document.getElementById('script-viewer').innerHTML = `
+    <div class="viewer-header">
+      <div>
+        <div class="viewer-title">${s.title}</div>
+        <div class="viewer-meta">
+          <span class="meta-badge ${ec}">${s.emotion||'STORY'}</span>
+          <span class="meta-badge badge-green">${s.duration||'1–2 min'}</span>
+          <span class="meta-badge badge-amber">${s.tag}</span>
+          ${formatBadge}
+        </div>
+      </div>
+      <button class="btn-filmed ${isDone?'done':''}" onclick="toggleFilmed('${id}', event)">
+        ${isDone ? actionDoneLabel : actionLabel}
+      </button>
+    </div>
+    <div class="script-section">
+      <div class="section-label">${whyLabel}</div>
+      <div class="why-card">${s.why||'Builds authority with service business owners.'}</div>
+    </div>
+    <div class="script-section">
+      <div class="section-label">${hookLabel}</div>
+      <div class="hook-card">
+        <div class="hook-text">"${s.hook}"</div>
+        <div class="hook-note">${hookNote}</div>
+      </div>
+    </div>
+    <div class="script-section">
+      <div class="section-label">${sectionLabel}</div>
+      ${bodyContentHtml}
+    </div>
+    <div class="script-section">
+      <div class="section-label">CTA — Last Line</div>
+      <div class="cta-card">
+        <div class="cta-label">Call to Action</div>
+        <div class="cta-text">${s.cta||'Follow for more.'}</div>
+      </div>
+    </div>
+    <div class="nav-btns">
+      ${idx > 0 ? `<button class="nav-btn" onclick="openScript('${all2[idx-1].id}')">← Previous</button>` : ''}
+      <button class="nav-btn primary" onclick="toggleFilmed('${id}', event); openScript('${all2[Math.min(idx+1,all2.length-1)].id}')">${isDone ? 'Unmark & Next →' : nextLabel}</button>
+      ${idx < all2.length-1 ? `<button class="nav-btn" onclick="openScript('${all2[idx+1].id}')">Skip →</button>` : ''}
+    </div>
+  `;
+  // For written posts, set body text AFTER innerHTML (avoids quote-escaping issues in template)
+  if (isWritten) {
+    // body already injected via escHtml — nothing to do
+  }
+}
+
+function updateStats() {
+  const all = allScripts();
+  const total = all.length;
+  const done = filmed.size;
+  const days = Math.floor(done / 10);
+  document.getElementById('filmed-stat').textContent = `${done} / ${total} done`;
+  document.getElementById('days-stat').textContent = `~${days} days of content`;
+  document.getElementById('progress-text').textContent = `${done} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${(done/total)*100}%`;
+}
+
+function renderSchedule() {
+  const container = document.getElementById('schedule-blocks');
+  SCHEDULE_DAYS.forEach(({day, posts}) => {
+    const block = document.createElement('div');
+    block.className = 'week-block';
+    block.innerHTML = `
+      <div class="week-block-header" onclick="this.parentElement.classList.toggle('open')">
+        <div>
+          <div class="week-block-title">Day ${day}</div>
+          <div class="week-block-sub">10 posts · ${posts.filter(p=>p.type==='course'||p.type==='convo').length} video · ${posts.filter(p=>p.type==='written').length} written · ${posts.filter(p=>p.type==='offer').length} offer</div>
+        </div>
+        <div class="week-block-toggle">›</div>
+      </div>
+      <div class="week-block-body">
+        <div class="day-row header">
+          <div class="day-cell">Time</div>
+          <div class="day-cell">Type</div>
+          <div class="day-cell" style="grid-column:3/6">Title</div>
+        </div>
+        ${posts.map(p => {
+          const tagClass = `pp-${p.type}`;
+          const label = p.type==='course'?'📹 Video':p.type==='offer'?'🎯 Offer':p.type==='written'?'✍️ Written':'💬 Convo';
+          return `
+            <div class="day-row" onclick="openFlyout('${p.scriptId}','${p.time}','Day ${day}')">
+              <div class="day-cell" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)">${p.time}</div>
+              <div class="day-cell"><span class="post-pill ${tagClass}">${label}</span></div>
+              <div class="day-cell" style="grid-column:3/6;font-size:12px;font-weight:500">${p.title} <span class="day-row-link-icon">→</span></div>
+            </div>`;
+        }).join('')}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+}
+
+function renderOffers() {
+  const container = document.getElementById('offer-cards');
+  const angles = ['Angle 1','Angle 2','Angle 3'];
+  const angleLabels = { 'Angle 1':'One Spot Per Month', 'Angle 2':'Apply to Be Considered', 'Angle 3':'Free Audit, No Strings' };
+  const angleColors = { 'Angle 1':'badge-green', 'Angle 2':'badge-amber', 'Angle 3':'badge-blue' };
+
+  angles.forEach(angle => {
+    const scripts = OFFER_SCRIPTS.filter(o => o.angle === angle);
+    const section = document.createElement('div');
+    section.style.cssText = 'margin-bottom:24px';
+    section.innerHTML = `<div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:10px;color:var(--green-dark)">${angle}: ${angleLabels[angle]}</div>`;
+    
+    scripts.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'offer-card';
+      card.innerHTML = `
+        <div class="offer-card-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="offer-num">${i+1}</div>
+          <div>
+            <div class="offer-card-title">${s.title}</div>
+            <div class="offer-card-sub">"${s.hook}"</div>
+          </div>
+          <div class="offer-toggle">›</div>
+        </div>
+        <div class="offer-body">
+          <div style="margin-bottom:14px">
+            <div class="section-label">Hook</div>
+            <div class="hook-card" style="padding:12px 16px">
+              <div class="hook-text" style="font-size:16px">"${s.hook}"</div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px">
+            <div class="section-label">Full Script</div>
+            <div class="script-body-card">
+              ${s.script.split('\n').map(l => `<div class="script-line ${l.trim()===''||l==='[pause]'?'pause':l.includes('Comment')||l.includes('quiz')||l.includes('FIX')?'emphasis':'normal'}">${l||'[pause]'}</div>`).join('')}
+            </div>
+          </div>
+          <div class="cta-card">
+            <div class="cta-label">CTA</div>
+            <div class="cta-text">${s.cta}</div>
+          </div>
+        </div>
+      `;
+      section.appendChild(card);
+    });
+    container.appendChild(section);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// WRITE SCRIPT TAB
+// ══════════════════════════════════════════════════════════════
+
+let selectedType = 'convo';
+let customScripts = JSON.parse(localStorage.getItem('sr_custom') || '[]');
+let lastRawInput = '';
+let lastGeneratedScript = null;
+
+function selectType(type, btn) {
+  selectedType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+const EXAMPLES = [
+  {
+    type: 'convo',
+    raw: "talked to an owner today, $7M landscaping company in Arizona, raised his prices by 20% across the board last spring. I asked him how many clients he lost. He said 2. Out of 340. The two that left were his most difficult clients anyway. He said he wishes he'd done it 3 years earlier.",
+    emotion: 'STATUS',
+    cta: 'none'
+  },
+  {
+    type: 'convo',
+    raw: "client just sent me this — they ran a re-engagement campaign to 160 old quotes from the last 6 months. Sent 3 messages over 2 weeks. Booked 18 jobs. $22,000 recovered. The owner told me he almost didn't do it because he thought the leads were dead.",
+    emotion: 'OPPORTUNITY',
+    cta: 'fix'
+  },
+  {
+    type: 'course',
+    raw: "lesson about why service company owners can't step away from daily operations. Most of them ARE the system. They hold all the knowledge in their head. The schedule, the customer relationships, crew assignments, pricing — it's all mental. So the business can't run without them. The fix is documentation + delegation + systems. But most owners think that takes years. It can take 60 days if you focus.",
+    emotion: 'LOSS',
+    cta: 'follow'
+  },
+  {
+    type: 'offer',
+    raw: "free company spot for this month. We only do one per month because we go deep. Last month we found $14K in recoverable revenue in the first week. This month's spot is open. We're looking for a service company doing over $1M. Comment FIX or take the scorecard. Spots usually fill in 48 hours once I post this.",
+    emotion: 'OPPORTUNITY',
+    cta: 'fix'
+  }
+];
+
+function fillExample(idx) {
+  const ex = EXAMPLES[idx];
+  document.getElementById('raw-input').value = ex.raw;
+  document.getElementById('emotion-select').value = ex.emotion;
+  document.getElementById('cta-select').value = ex.cta;
+  // set type
+  selectedType = ex.type;
+  document.querySelectorAll('.type-btn').forEach((b, i) => {
+    const types = ['convo', 'course', 'offer'];
+    b.classList.toggle('active', types[i] === ex.type);
+  });
+}
+
+async function generateScript() {
+  const raw = document.getElementById('raw-input').value.trim();
+  if(!raw) { alert('Paste in your story or idea first.'); return; }
+
+  lastRawInput = raw;
+  const emotion = document.getElementById('emotion-select').value;
+  const ctaVal = document.getElementById('cta-select').value;
+
+  const ctaMap = {
+    none: 'No CTA. This is a pure authority post. End on an insight, not an ask.',
+    scorecard: 'End with: "Take the free scorecard at quiz.theserviceranch.com — takes 3 minutes."',
+    fix: 'End with: "Comment FIX below if you want to be considered for this month\'s free company spot."',
+    follow: 'End with a line that makes them want to follow for the next video in the series.',
+    keyword: 'End with a keyword CTA — create a natural keyword based on the topic (e.g., "Comment AUDIT" or "Comment SYSTEM").'
+  };
+
+  const typeInstructions = {
+    convo: 'OWNER CONVERSATION post. First person. "Talked to an owner today..." or "A company I spoke with last week..." Composite/real hybrid is fine. NO pitch. NO selling. Just the story and one observation.',
+    course: 'COURSE LESSON video. Educational. Teach one specific thing. Use a framework if possible (numbered list, before/after, 3 buckets, etc.). You are the expert teaching from experience.',
+    offer: 'OFFER / FREE FIX post. Promote the free monthly company spot and/or the scorecard at quiz.theserviceranch.com. Create desire and urgency. Never be salesy — let the offer speak for itself.'
+  };
+
+  const systemPrompt = `You are writing short-form video scripts for Dallin, founder of Service Ranch. He has worked with 100+ service companies and helps service businesses (especially landscaping) run on real AI automation.
+
+STRICT STYLE RULES — these are non-negotiable:
+1. Hook is ONE punchy sentence. Under 12 words. It is the ONLY thing on screen for the first 3 seconds.
+2. Short sentences. 3rd grade reading level. No jargon.
+3. After the hook, use [pause] on its own line wherever there's a natural beat.
+4. Mark key lines as [EMPHASIS] — these will be displayed bigger on screen.
+5. No fluff. No filler. No "in this video I'm going to..." Just get to it.
+6. Sound like a real operator talking to another real operator. Not a consultant. Not a guru.
+7. The whole script should be 30–90 seconds when spoken aloud. Most lines are 5–10 words max.
+
+OUTPUT FORMAT — return ONLY a JSON object, nothing else:
+{
+  "title": "Short punchy title (5-8 words)",
+  "hook": "The single opening line",
+  "lines": [
+    {"t": "line text", "s": "normal|pause|emphasis"},
+    ...
+  ],
+  "cta": "The final CTA line",
+  "why": "One sentence on why this video works"
+}
+
+"s" values: "normal" for regular lines, "pause" for [pause] beats (text should literally be "[pause]"), "emphasis" for key punchy lines.`;
+
+  const userPrompt = `Write a ${typeInstructions[selectedType]}
+
+Emotion to evoke: ${emotion}
+${ctaMap[ctaVal]}
+
+Raw material to work from:
+${raw}
+
+Remember: hook under 12 words, short sentences, [pause] beats, return ONLY valid JSON.`;
+
+  // Show loading
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('generate-label').textContent = 'Writing...';
+  document.getElementById('generate-btn').disabled = true;
+  document.getElementById('result-area').style.display = 'none';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    lastGeneratedScript = { ...parsed, type: selectedType, id: 'custom_' + Date.now(), tag: selectedType === 'convo' ? '💬 Conversation' : selectedType === 'course' ? '📚 Course' : '🎁 Offer', duration: '30–90 sec', emotion };
+
+    renderResult(lastGeneratedScript);
+
+  } catch(err) {
+    document.getElementById('result-area').style.display = 'block';
+    document.getElementById('result-area').innerHTML = `<div style="padding:24px;color:var(--red)">⚠️ Something went wrong. Try again — ${err.message}</div>`;
+  } finally {
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('generate-label').textContent = 'Generate Script →';
+    document.getElementById('generate-btn').disabled = false;
+  }
+}
+
+function renderResult(s) {
+  document.getElementById('result-title').textContent = s.title;
+  document.getElementById('result-area').style.display = 'block';
+
+  const linesHtml = (s.lines || []).map(l => {
+    const cls = l.s === 'pause' ? 'pause' : l.s === 'emphasis' ? 'emphasis' : 'normal';
+    return `<div class="script-line ${cls}">${l.t}</div>`;
+  }).join('');
+
+  document.getElementById('result-body').innerHTML = `
+    <div class="result-section">
+      <div class="section-label">Hook — First Line on Camera</div>
+      <div class="hook-card">
+        <div class="hook-text">"${s.hook}"</div>
+        <div class="hook-note">Say this before anything else. It's the only reason they keep watching.</div>
+      </div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">Full Script</div>
+      <div class="script-body-card">${linesHtml}</div>
+    </div>
+    <div class="result-section">
+      <div class="section-label">CTA — Last Line</div>
+      <div class="cta-card">
+        <div class="cta-label">Call to Action</div>
+        <div class="cta-text">${s.cta}</div>
+      </div>
+    </div>
+    <div class="why-card" style="margin-top:4px">💡 ${s.why}</div>
+  `;
+
+  document.getElementById('result-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function regenerate() {
+  if(lastRawInput) generateScript();
+}
+
+function addToQueue() {
+  if(!lastGeneratedScript) return;
+  customScripts.unshift(lastGeneratedScript);
+  try { localStorage.setItem('sr_custom', JSON.stringify(customScripts.slice(0, 200))); } catch(e){}
+  updateCustomCount();
+  renderScriptList();
+
+  const btn = document.querySelector('.result-btn.primary-btn');
+  btn.textContent = '✓ Added to Film Queue!';
+  btn.style.background = '#16A34A';
+  setTimeout(() => {
+    btn.textContent = '+ Add to Film Queue';
+    btn.style.background = '';
+  }, 2000);
+}
+
+function updateCustomCount() {
+  const n = customScripts.length;
+  document.getElementById('custom-num').textContent = n;
+  document.getElementById('custom-days').textContent = `~${Math.floor(n / 10)} extra days`;
+}
+
+// ── Patch allScripts to include custom scripts ──
+const _origAllScripts = allScripts;
+// Safe HTML escape — used to inject written post body text into innerHTML
+function escHtml(str) {
+  return String(str||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function allScripts() {
+  const writtenWithLines = WRITTEN_POSTS.map(w => ({
+    ...w,
+    lines: (w.body || '').split('\n').map(l => ({
+      t: l.trim() === '' ? '[pause]' : l,
+      s: l.trim() === '' ? 'pause' : (l.startsWith('SLIDE') || l.startsWith('→') || /^[A-Z]{4,}/.test(l.trim())) ? 'emphasis' : 'normal'
+    }))
+  }));
+  return [
+    ...customScripts,
+    ...SCRIPTS,
+    ...writtenWithLines,
+    ...OFFER_SCRIPTS.map(o => ({
+      ...o, type:'offer', tag:'🎯 ' + o.angleLabel, hook: o.hook,
+      lines: o.script.split('\n').map(l => ({t:l||'[pause]', s:l?'normal':'pause'})),
+      cta: o.cta
+    }))
+  ];
+}
+
+updateCustomCount();
+renderScriptList();
+renderSchedule();
+renderOffers();
+updateStats();
+
+
+
+// ══════════════════════════════════════════════════════════════
+// SCHEDULE FLYOUT
+// ══════════════════════════════════════════════════════════════
+function openFlyout(scriptId, time, dayLabel) {
+  const all = allScripts();
+  const s = all.find(x => x.id === scriptId);
+  if (!s) return;
+  const isDone = filmed.has(scriptId);
+  const emotionColors = { LOSS:'badge-red', RELIEF:'badge-blue', STATUS:'badge-purple', OPPORTUNITY:'badge-green' };
+  const ec = emotionColors[s.emotion] || 'badge-green';
+  const isWritten = s.type === 'written';
+
+  document.getElementById('flyout-title').textContent = s.title;
+  document.getElementById('flyout-time-text').textContent = `${dayLabel} · ${time}`;
+  document.getElementById('flyout-meta').innerHTML = `
+    <span class="meta-badge ${ec}">${s.emotion||'STORY'}</span>
+    <span class="meta-badge badge-green">${s.duration||'1–2 min'}</span>
+    <span class="meta-badge badge-amber">${s.tag}</span>
+  `;
+
+  const linesHtml = (s.lines||[]).map(l => {
+    const cls = l.s==='pause'?'pause':l.s==='emphasis'?'emphasis':'normal';
+    return `<div class="script-line ${cls}">${l.t}</div>`;
+  }).join('');
+
+  const actionLabel   = isWritten ? '📋 Mark as Written' : '🎬 Mark as Filmed';
+  const actionDone    = isWritten ? '✓ Written' : '✓ Filmed';
+  const hookLabel     = isWritten ? 'Opening Hook' : 'Hook — First Line on Camera';
+  const hookNote      = isWritten ? 'Lead with this. Stops the scroll.' : "Say this before anything else.";
+  const sectionLabel  = isWritten ? 'Post Copy' : 'Full Script';
+  const openLabel     = isWritten ? 'Open in Content Library →' : 'Open in Film Day →';
+
+  const flyBodyHtml = isWritten
+    ? `<div class="script-body-card" style="white-space:pre-line;line-height:1.9;font-size:13.5px;">${escHtml(s.body)}</div>`
+    : `<div class="script-body-card">${linesHtml}</div>`;
+
+  document.getElementById('flyout-body').innerHTML = `
+    <button class="flyout-filmed-btn ${isDone?'done':''}" id="flyout-filmed-btn" onclick="toggleFilmedFlyout('${scriptId}')">
+      ${isDone ? actionDone : actionLabel}
+    </button>
+    <div class="script-section">
+      <div class="section-label">Why This ${isWritten?'Post':'Video'}</div>
+      <div class="why-card">${s.why||'Builds authority with service business owners.'}</div>
+    </div>
+    <div class="script-section" style="margin-top:16px">
+      <div class="section-label">${hookLabel}</div>
+      <div class="hook-card">
+        <div class="hook-text">"${s.hook}"</div>
+        <div class="hook-note">${hookNote}</div>
+      </div>
+    </div>
+    <div class="script-section" style="margin-top:16px">
+      <div class="section-label">${sectionLabel}</div>
+      ${flyBodyHtml}
+    </div>
+    <div class="script-section" style="margin-top:16px">
+      <div class="section-label">CTA</div>
+      <div class="cta-card">
+        <div class="cta-label">Call to Action</div>
+        <div class="cta-text">${s.cta||'Follow for more.'}</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+      <button class="nav-btn primary" onclick="closeFlyout();setTimeout(()=>{showTab('film',document.querySelectorAll('.tab')[0]);setTimeout(()=>openScript('${scriptId}'),80);},50)" style="width:100%;text-align:center;padding:11px">
+        ${openLabel}
+      </button>
+    </div>
+  `;
+  // Set written body text AFTER innerHTML to avoid quote-escaping issues
+  // body already injected via escHtml — nothing to do
+  document.getElementById('flyout-overlay').classList.add('open');
+  document.getElementById('flyout').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFlyout() {
+  document.getElementById('flyout-overlay').classList.remove('open');
+  document.getElementById('flyout').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function toggleFilmedFlyout(id) {
+  if (filmed.has(id)) filmed.delete(id); else filmed.add(id);
+  saveFilmed();
+  const btn = document.getElementById('flyout-filmed-btn');
+  if (btn) {
+    const isDone = filmed.has(id);
+    const s = allScripts().find(x => x.id === id);
+    const isWritten = s && s.type === 'written';
+    btn.textContent = isDone ? (isWritten ? '✓ Written' : '✓ Filmed') : (isWritten ? '📋 Mark as Written' : '🎬 Mark as Filmed');
+    btn.className = 'flyout-filmed-btn' + (isDone ? ' done' : '');
+  }
+  renderScriptList(); updateStats();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFlyout(); });
+
+
+</script>
+</body>
+</html>
